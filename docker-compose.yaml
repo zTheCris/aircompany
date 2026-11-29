@@ -1,0 +1,45 @@
+services:
+  db:
+    image: mysql:latest
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+    ports:
+    # Quando dichiaro la porta, specifico prima la porta esterna cioe da dove e' accessibile, mentre la seconda è la porta interna al container.
+      - "${DB_PORT}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: aircompany-spring
+    restart: always
+    environment:
+    # Qui dovro mettere la porta interna di Docker, non quella esterna.
+      DB_URL: jdbc:mysql://db:3306/${DB_NAME}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+  frontend:
+    build: ./frontend
+    container_name: aircompany-angular
+    restart: always
+    ports:
+      - "4200:4000"
+    depends_on:
+      - backend
+volumes:
+  mysql_data:
+    external: true
+    name: 7ffb7dfdfc3a181aa1dd9dfde57d9f84951ed590753901f0dfa12b72bd5f2b2b
