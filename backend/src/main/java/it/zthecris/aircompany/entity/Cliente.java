@@ -18,15 +18,18 @@ public class Cliente {
     private String cognome;
     @Column(name = "data", nullable = false)
     private LocalDate data;
+    @Column(name = "password", nullable = false)
+    private String password;
 
     public Cliente() {
     }
 
-    public Cliente(String cf, String nome, String cognome, LocalDate data) {
+    public Cliente(String cf, String nome, String cognome, LocalDate data, String password) {
         this.cf = cf;
         this.nome = nome;
         this.cognome = cognome;
         this.data = data;
+        this.password = password;
     }
 
     public String getCf() {
@@ -59,5 +62,13 @@ public class Cliente {
 
     public void setData(LocalDate data) {
         this.data = data;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }

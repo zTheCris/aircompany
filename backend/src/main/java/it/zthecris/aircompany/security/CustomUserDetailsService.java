@@ -1,0 +1,35 @@
+package it.zthecris.aircompany.security;
+
+import it.zthecris.aircompany.entity.Cliente;
+import it.zthecris.aircompany.exception.ClienteNotFoundException;
+import it.zthecris.aircompany.repository.ClienteRepository;
+import org.jspecify.annotations.NullMarked;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+public class CustomUserDetailsService implements UserDetailsService {
+    private final ClienteRepository clienteRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public CustomUserDetailsService(ClienteRepository clienteRepository, PasswordEncoder passwordEncoder) {
+        this.clienteRepository = clienteRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Override
+    @NullMarked
+    public UserDetails loadUserByUsername(String cf) throws UsernameNotFoundException {
+        Cliente cliente = clienteRepository.findById(cf).orElseThrow(() -> new ClienteNotFoundException("Cliente non trovato."));
+        // Ritorno l'oggetto UserDetails.
+        return User.builder()
+                .username(cliente.getCf())
+                .password(cliente.getPassword())
+                .roles("USER")
+                .build();
+    }
+}
