@@ -1,7 +1,7 @@
 services:
   db:
     image: mysql:latest
-    restart: always
+    restart: no
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: ${DB_NAME}
@@ -19,7 +19,7 @@ services:
   backend:
     build: ./backend
     container_name: aircompany-spring
-    restart: always
+    restart: no
     environment:
     # Qui dovro mettere la porta interna di Docker, non quella esterna.
       DB_URL: jdbc:mysql://db:3306/${DB_NAME}
@@ -32,11 +32,19 @@ services:
       db:
         condition: service_healthy
   frontend:
-    build: ./frontend
-    container_name: aircompany-angular
+    build:
+      context: ./frontend
+      target: build
+    container_name: aircompany-frontend
     restart: always
     ports:
-      - "4200:4000"
+      - "4200:4200"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm start -- --host 0.0.0.0 --poll 1000
+    environment:
+      - NG_ALLOWED_HOSTS=localhost,127.0.0.1
     depends_on:
       - backend
 volumes:
