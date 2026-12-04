@@ -98,7 +98,6 @@ public class AuthService {
                 hasNumber = true;
             }
         }
-        // Se
         return (hasMaiuscola && hasMinuscola && hasNumber && hasSpecialChar);
         // In alternativa, si possono usare i metodi statici della classe Character.
     }
