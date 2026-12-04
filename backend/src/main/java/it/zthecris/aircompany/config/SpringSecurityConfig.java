@@ -61,7 +61,11 @@ public class SpringSecurityConfig {
                 // Dato che l'autenticazione deve essere accessibile a tutti, definisco che il traffico su quell'endpoint è permesso a chiunque.
                 .requestMatchers("/autenticazione/**","/swagger-ui/**","/v3/api-docs/**", "/swagger-ui.html").permitAll()
                 // Le chiamate POST,PUT,e DELETE negli endpoint protetti, possono essere eseguite SOLO da chi in memoria ha il ruolo ADMIN.
-                .requestMatchers(HttpMethod.POST,"/aerei/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST,
+                        "/aerei/**",
+                        "/voli/**",
+                        "/aeroporti/**"
+                        ).hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT,"/aerei/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE,"/aerei/**").hasRole("ADMIN")
                 // Applicarlo a qualsiasi richiesta.
