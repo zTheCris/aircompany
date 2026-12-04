@@ -38,4 +38,13 @@ public class AereoMapper {
         aereoResponse.setAutonomia(aereo.getAutonomia());
         return aereoResponse;
     }
+
+    public void aggiornaCampiAereo(Aereo aereo, AereoRequest aereoRequest){
+        aereo.setProduttore(aereoRequest.getProduttore());
+        aereo.setNome(aereoRequest.getNome());
+        aereo.setPeso(aereoRequest.getPeso());
+        aereo.setNumeroPosti(aereoRequest.getNumeroPosti());
+        aereo.setCodiceRegistrazione(aereoRequest.getCodiceRegistrazione());
+        aereo.setAutonomia(aereoRequest.getAutonomia());
+    }
 }

@@ -3,13 +3,18 @@ package it.zthecris.aircompany.controller;
 import it.zthecris.aircompany.dto.request.AereoRequest;
 import it.zthecris.aircompany.dto.response.AereoResponse;
 import it.zthecris.aircompany.service.AereoService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/aerei")
+// L'annotazione Validated va messa quando la Validation viene fatta anche su classi senza Validation, come le classi Wrapper.
+@Validated
 public class AereoController {
     private final AereoService aereoService;
 
@@ -35,6 +40,11 @@ public class AereoController {
     public ResponseEntity<List<AereoResponse>> getByProduttore(@PathVariable String produttore) {
         return ResponseEntity.ok(aereoService.getByProduttore(produttore));
     }
+    @GetMapping("/id/{id}")
+    public ResponseEntity<AereoResponse> getById(@PathVariable @Positive Integer id) {
+        return ResponseEntity.ok(aereoService.getById(id));
+    }
+
 
     /*
     =========================================
@@ -42,7 +52,7 @@ public class AereoController {
     =========================================
      */
     @PostMapping
-    public ResponseEntity<AereoResponse> addAereo(@RequestBody AereoRequest aereoRequest){
+    public ResponseEntity<AereoResponse> addAereo(@Valid @RequestBody AereoRequest aereoRequest){
         return ResponseEntity.ok(aereoService.addAereo(aereoRequest));
     }
 
@@ -51,7 +61,10 @@ public class AereoController {
                     PUT
     =========================================
      */
-
+    @PutMapping("/{id}")
+    public ResponseEntity<AereoResponse> modificaAereo(@PathVariable @Positive Integer id,@Valid @RequestBody AereoRequest aereoRequest){
+        return ResponseEntity.ok(aereoService.modificaAereo(id,aereoRequest));
+    }
     /*
     =========================================
                     DELETE

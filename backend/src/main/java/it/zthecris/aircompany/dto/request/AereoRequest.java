@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
-public class AereoRequest {
+public class    AereoRequest {
     @NotBlank(message = "Il produttore dell'aereomobile non è stato inserito")
     private String produttore;
     @NotBlank(message = "Il nome dell'aereomobile non è stato inserito.")
@@ -15,9 +15,10 @@ public class AereoRequest {
     @NotNull(message = "Il numero di posti dell'aereomobile non è stato inserito.")
     private Integer numeroPosti;
     @NotBlank(message = "Il codice di registrazione dell'aereomobile non è stato inserito.")
-    @Size(max = 3, message = "Il codice di registrazione inserito è più grande di 3 cifre.")
+    // Il numero massimo di caratteri di un codice registrazione è di 6 lettere.    
+    @Size(max = 6, message = "Il codice di registrazione inserito è più grande di 6 cifre.")
     private String codiceRegistrazione;
-    @NotBlank(message = "L'autonomia dell'aereomobile non è stata inserita.")
+
     @PositiveOrZero(message = "L'autonomia dell'aeromobile inserita è minore di 0. Riprovare.")
     private Integer autonomia;
 
