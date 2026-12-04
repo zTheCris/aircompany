@@ -5,6 +5,7 @@ import it.zthecris.aircompany.security.JwtAuthenticationFilter;
 import it.zthecris.aircompany.security.JwtService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -57,10 +58,11 @@ public class SpringSecurityConfig {
 
         http.authorizeHttpRequests(auth -> auth
                 // Definisco su quali endpoint voglio usare l'autenticazione.
-                .requestMatchers("/autenticazione/**","/swagger-ui/**","/v3/api-docs/**", "/swagger-ui.html")
                 // Dato che l'autenticazione deve essere accessibile a tutti, definisco che il traffico su quell'endpoint è permesso...
-                .permitAll()
-                //... per qualsiasi richiesta
+                .requestMatchers("/autenticazione/**","/swagger-ui/**","/v3/api-docs/**", "/swagger-ui.html").permitAll()
+                // Faccio entrare nell'endpoint degli aerei SOLO a chi ha ADMIN.
+                .requestMatchers(HttpMethod.POST,"/aerei/**").hasRole("ADMIN")
+                // Applicarlo a qualsiasi richiesta.
                 .anyRequest()
                 //... SOLO se autenticate.
                 .authenticated());

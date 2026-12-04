@@ -7,4 +7,8 @@ import java.util.List;
 
 public interface AereoRepository extends JpaRepository<Aereo,Integer> {
     List<Aereo> findByNomeContainingIgnoreCase(String nome);
+
+    boolean existsByCodiceRegistrazione(String codiceRegistrazione);
+
+    List<Aereo> findByProduttoreContainingIgnoreCase(String produttore);
 }

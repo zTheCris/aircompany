@@ -1,12 +1,10 @@
 package it.zthecris.aircompany.controller;
 
+import it.zthecris.aircompany.dto.request.AereoRequest;
 import it.zthecris.aircompany.dto.response.AereoResponse;
 import it.zthecris.aircompany.service.AereoService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -19,6 +17,12 @@ public class AereoController {
         this.aereoService = aereoService;
     }
 
+
+    /*
+    =========================================
+                    GET
+    =========================================
+     */
     @GetMapping
     public ResponseEntity<List<AereoResponse>> getAll(){
         return ResponseEntity.ok(aereoService.getAll());
@@ -27,4 +31,30 @@ public class AereoController {
     public ResponseEntity<List<AereoResponse>> getByNome(@PathVariable String nome) {
         return ResponseEntity.ok(aereoService.getByNome(nome));
     }
+    @GetMapping("/produttore/{produttore}")
+    public ResponseEntity<List<AereoResponse>> getByProduttore(@PathVariable String produttore) {
+        return ResponseEntity.ok(aereoService.getByProduttore(produttore));
+    }
+
+    /*
+    =========================================
+                    POST
+    =========================================
+     */
+    @PostMapping
+    public ResponseEntity<AereoResponse> addAereo(@RequestBody AereoRequest aereoRequest){
+        return ResponseEntity.ok(aereoService.addAereo(aereoRequest));
+    }
+
+    /*
+    =========================================
+                    PUT
+    =========================================
+     */
+
+    /*
+    =========================================
+                    DELETE
+    =========================================
+     */
 }

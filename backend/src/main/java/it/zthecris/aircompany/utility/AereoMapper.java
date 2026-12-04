@@ -25,6 +25,8 @@ public class AereoMapper {
         aereo.setAutonomia(aereoRequest.getAutonomia());
         return aereo;
     }
+
+
     public AereoResponse toAereoResponse(Aereo aereo){
         AereoResponse aereoResponse = new AereoResponse();
         aereoResponse.setId(aereo.getId());
