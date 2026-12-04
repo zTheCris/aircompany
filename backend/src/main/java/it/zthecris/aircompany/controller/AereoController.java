@@ -22,7 +22,6 @@ public class AereoController {
         this.aereoService = aereoService;
     }
 
-
     /*
     =========================================
                     GET
@@ -70,4 +69,8 @@ public class AereoController {
                     DELETE
     =========================================
      */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Boolean> deleteById(@PathVariable @Positive Integer id){
+        return ResponseEntity.ok(aereoService.deleteById(id));
+    }
 }

@@ -58,10 +58,12 @@ public class SpringSecurityConfig {
 
         http.authorizeHttpRequests(auth -> auth
                 // Definisco su quali endpoint voglio usare l'autenticazione.
-                // Dato che l'autenticazione deve essere accessibile a tutti, definisco che il traffico su quell'endpoint è permesso...
+                // Dato che l'autenticazione deve essere accessibile a tutti, definisco che il traffico su quell'endpoint è permesso a chiunque.
                 .requestMatchers("/autenticazione/**","/swagger-ui/**","/v3/api-docs/**", "/swagger-ui.html").permitAll()
-                // Faccio entrare nell'endpoint degli aerei SOLO a chi ha ADMIN.
+                // Le chiamate POST,PUT,e DELETE negli endpoint protetti, possono essere eseguite SOLO da chi in memoria ha il ruolo ADMIN.
                 .requestMatchers(HttpMethod.POST,"/aerei/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT,"/aerei/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE,"/aerei/**").hasRole("ADMIN")
                 // Applicarlo a qualsiasi richiesta.
                 .anyRequest()
                 //... SOLO se autenticate.

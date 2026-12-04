@@ -68,9 +68,13 @@ public class AereoService {
         return aereoMapper.toAereoResponse(aereo);
     }
 
-    
 
+    public Boolean deleteById(Integer id) {
+        // Controllo se l'aereo con quell'id esiste
+        Aereo aereo = aereoRepository.findById(id)
+                .orElseThrow(()-> new AereoNotFoundException("Aereo non trovato."));
+        // Ora: Se l'Aereo è presente in altri record, ...
 
-
-
+        return true;
+    }
 }
