@@ -9,12 +9,23 @@ public class Posto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     @ManyToOne
-    @JoinColumn(name = "fk_bigliettoimbarco", nullable = false)
+    @JoinColumns({
+            @JoinColumn(
+                    name = "fk_bigliettoimbarco",
+                    nullable = false,
+                    referencedColumnName = "id"
+            ),
+            @JoinColumn(
+                    name = "fk_volo",
+                    referencedColumnName = "fk_volo",
+                    nullable = false
+            )
+    })
     private BigliettoImbarco bigliettoImbarco;
+
     @ManyToOne
-    @JoinColumn(name = "fk_volo", nullable = false)
+    @JoinColumn(name = "fk_volo", insertable = false, updatable = false)
     private Volo volo;
-    @Column(name = "posto", nullable = false)
     private String posto;
 
     public Posto(Integer id, BigliettoImbarco bigliettoImbarco, Volo volo, String posto) {
@@ -46,7 +57,13 @@ public class Posto {
     public Volo getVolo() {
         return volo;
     }
-
+    /**
+     * Imposta il volo associato al posto in SOLA LETTURA.
+     * La colonna fk_volo viene gestita dalla relazione composta con BigliettoImbarco,
+     * quindi questa relazione non può modificare il volo nel database.
+     *
+     * @param volo volo associato al posto
+     */
     public void setVolo(Volo volo) {
         this.volo = volo;
     }

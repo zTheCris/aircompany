@@ -76,6 +76,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String,Object>> ClientNotFoundException(ClienteNotFoundException e){
         return buildResponse(HttpStatus.NOT_FOUND,e.getMessage());
     }
+    @ExceptionHandler(AeroportoNotFoundException.class)
+    public ResponseEntity<Map<String,Object>> AeroportoNotFoundException(AeroportoNotFoundException e){
+        return buildResponse(HttpStatus.NOT_FOUND,e.getMessage());
+    }
+    @ExceptionHandler(StatoVoloNotFoundException.class)
+    public ResponseEntity<Map<String,Object>> StatoVoloNotFoundException(StatoVoloNotFoundException e){
+        return buildResponse(HttpStatus.NOT_FOUND,e.getMessage());
+    }
+    @ExceptionHandler(VoloNotFoundException.class)
+    public ResponseEntity<Map<String,Object>> VoloNotFoundException(VoloNotFoundException e){
+        return buildResponse(HttpStatus.NOT_FOUND,e.getMessage());
+    }
     /*
     ======================================================================
                         ECCEZZIONI INVALID
@@ -92,6 +104,18 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ClienteAlreadyExistsException.class)
     public ResponseEntity<Map<String,Object>> ClienteAlreadyExistsException(ClienteAlreadyExistsException e){
+        return buildResponse(HttpStatus.CONFLICT,e.getMessage());
+    }
+    @ExceptionHandler(AereoAlreadyExistsException.class)
+    public ResponseEntity<Map<String,Object>> AereoAlreadyExistsException(AereoAlreadyExistsException e){
+        return buildResponse(HttpStatus.CONFLICT,e.getMessage());
+    }
+    @ExceptionHandler(AeroportoAlreadyExistsException.class)
+    public ResponseEntity<Map<String,Object>> AeroportoAlreadyExistsException(AeroportoAlreadyExistsException e){
+        return buildResponse(HttpStatus.CONFLICT,e.getMessage());
+    }
+    @ExceptionHandler(StatoVoloAlreadyExistsException.class)
+    public ResponseEntity<Map<String,Object>> StatoVoloAlreadyExistsException(StatoVoloAlreadyExistsException e){
         return buildResponse(HttpStatus.CONFLICT,e.getMessage());
     }
 

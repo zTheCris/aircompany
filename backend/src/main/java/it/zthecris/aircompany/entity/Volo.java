@@ -17,10 +17,10 @@ public class Volo {
 
     @ManyToOne
     @JoinColumn(name = "fk_aeroporto_partenza", nullable = false)
-    public Aeroporto aeroportoPartenza;
+    private Aeroporto aeroportoPartenza;
     @ManyToOne
     @JoinColumn(name = "fk_aeroporto_destinazione", nullable = false)
-    public Aeroporto aeroportoDestinazione;
+    private Aeroporto aeroportoDestinazione;
     @ManyToOne
     @JoinColumn(name = "fk_stato", nullable = false)
     private StatoVolo stato;
@@ -36,5 +36,99 @@ public class Volo {
     @OneToMany(mappedBy = "volo")
     private Set<Posto> posti = new HashSet<>();
 
-   
+    public Volo(Integer id, String numeroVolo, Aeroporto aeroportoPartenza, Aeroporto aeroportoDestinazione, StatoVolo stato, Aereo aereo, LocalDateTime orarioPartenza, LocalDateTime orarioArrivo, Set<BigliettoImbarco> bigliettiImbarco, Set<Posto> posti) {
+        this.id = id;
+        this.numeroVolo = numeroVolo;
+        this.aeroportoPartenza = aeroportoPartenza;
+        this.aeroportoDestinazione = aeroportoDestinazione;
+        this.stato = stato;
+        this.aereo = aereo;
+        this.orarioPartenza = orarioPartenza;
+        this.orarioArrivo = orarioArrivo;
+        this.bigliettiImbarco = bigliettiImbarco;
+        this.posti = posti;
+    }
+
+    public Volo() {
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getNumeroVolo() {
+        return numeroVolo;
+    }
+
+    public void setNumeroVolo(String numeroVolo) {
+        this.numeroVolo = numeroVolo;
+    }
+
+    public Aeroporto getAeroportoPartenza() {
+        return aeroportoPartenza;
+    }
+
+    public void setAeroportoPartenza(Aeroporto aeroportoPartenza) {
+        this.aeroportoPartenza = aeroportoPartenza;
+    }
+
+    public Aeroporto getAeroportoDestinazione() {
+        return aeroportoDestinazione;
+    }
+
+    public void setAeroportoDestinazione(Aeroporto aeroportoDestinazione) {
+        this.aeroportoDestinazione = aeroportoDestinazione;
+    }
+
+    public StatoVolo getStato() {
+        return stato;
+    }
+
+    public void setStato(StatoVolo stato) {
+        this.stato = stato;
+    }
+
+    public Aereo getAereo() {
+        return aereo;
+    }
+
+    public void setAereo(Aereo aereo) {
+        this.aereo = aereo;
+    }
+
+    public LocalDateTime getOrarioPartenza() {
+        return orarioPartenza;
+    }
+
+    public void setOrarioPartenza(LocalDateTime orarioPartenza) {
+        this.orarioPartenza = orarioPartenza;
+    }
+
+    public LocalDateTime getOrarioArrivo() {
+        return orarioArrivo;
+    }
+
+    public void setOrarioArrivo(LocalDateTime orarioArrivo) {
+        this.orarioArrivo = orarioArrivo;
+    }
+
+    public Set<BigliettoImbarco> getBigliettiImbarco() {
+        return bigliettiImbarco;
+    }
+
+    public void setBigliettiImbarco(Set<BigliettoImbarco> bigliettiImbarco) {
+        this.bigliettiImbarco = bigliettiImbarco;
+    }
+
+    public Set<Posto> getPosti() {
+        return posti;
+    }
+
+    public void setPosti(Set<Posto> posti) {
+        this.posti = posti;
+    }
 }
