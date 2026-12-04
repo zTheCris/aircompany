@@ -1,6 +1,7 @@
 package it.zthecris.aircompany.controller.auth;
 
 import it.zthecris.aircompany.dto.request.auth.AuthRequest;
+import it.zthecris.aircompany.dto.request.auth.RegisterRequest;
 import it.zthecris.aircompany.dto.response.AuthResponse;
 import it.zthecris.aircompany.security.AuthService;
 import jakarta.validation.Valid;
@@ -21,6 +22,10 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody AuthRequest authRequest){
-        return ResponseEntity.ok(authService.login(authRequest))
+        return ResponseEntity.ok(authService.login(authRequest));
+    }
+    @PostMapping("/register")
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest registerRequest){
+        return ResponseEntity.ok(authService.register(registerRequest));
     }
 }
