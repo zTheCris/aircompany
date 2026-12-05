@@ -49,7 +49,7 @@ public class AeroportoService {
         if(aeroportoRepository.findById(aeroportoRequest.getCodiceAeroporto()).isPresent())
             throw new AeroportoAlreadyExistsException("L'aeroporto già esiste. Usare il metodo per l'aggiornamento.");
         Aeroporto aeroporto = aeroportoMapper.toAeroporto(aeroportoRequest);
-        return aeroportoMapper.toAeroportoResponse(aeroporto);
+        return aeroportoMapper.toAeroportoResponse(aeroportoRepository.save(aeroporto));
     }
 
 
@@ -73,7 +73,7 @@ public class AeroportoService {
      */
 
     @Transactional
-    public Boolean deleteAeroporto(Integer id){
+    public Boolean deleteAeroporto(String codiceAeroporto){
         return true;
     }
 

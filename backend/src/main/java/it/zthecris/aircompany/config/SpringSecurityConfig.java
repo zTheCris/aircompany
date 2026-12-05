@@ -66,7 +66,11 @@ public class SpringSecurityConfig {
                         "/voli/**",
                         "/aeroporti/**"
                         ).hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT,"/aerei/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT,
+                        "/aerei/**",
+                        "/voli/**",
+                        "/aeroporti/**"
+                        ).hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE,"/aerei/**").hasRole("ADMIN")
                 // Applicarlo a qualsiasi richiesta.
                 .anyRequest()

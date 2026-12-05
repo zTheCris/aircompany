@@ -12,16 +12,21 @@ public class BigliettoImbarco {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     @ManyToOne
-    @JoinColumn(name = "fk_prenotazione",nullable = false)
-    private Prenotazione prenotazione;
-    @ManyToOne
     @JoinColumn(name = "fk_volo", nullable = false)
     private Volo volo;
     @Column(name = "numero_biglietto", nullable = false , unique = true)
     private String numeroBiglietto;
+
+    // Adesso, rispetto ad avere due chiavi esterne, una per la prenotazione e una per il cliente, faccio utilizzo della classe PrenotazioneCliente che mi raggrupppa
+    // entrambe le informazioni direttamente in una variabile, cosi da separare il ruolo della JOIN Table direttamente alla classe.
+
     @ManyToOne
-    @JoinColumn(name = "fk_cf", nullable = false)
-    private Cliente cliente;
+    @JoinColumns({
+            @JoinColumn(name = "fk_prenotazione", referencedColumnName = "fk_prenotazione", nullable = false),
+            @JoinColumn(name = "fk_cf", referencedColumnName = "fk_cf", nullable = false)
+    })
+    private PrenotazioneCliente prenotazioneCliente;
+
     @ManyToOne
     @JoinColumn(name = "fk_stato", nullable = false)
     private StatoBigliettoImbarco statoBigliettoImbarco;
@@ -31,12 +36,11 @@ public class BigliettoImbarco {
     @OneToMany(mappedBy = "bigliettoImbarco")
     private Set<Posto> posti = new HashSet<>();
 
-    public BigliettoImbarco(Integer id, Prenotazione prenotazione, Volo volo, String numeroBiglietto, Cliente cliente, StatoBigliettoImbarco statoBigliettoImbarco, Set<Bagaglio> bagagli, Set<Posto> posti) {
+    public BigliettoImbarco(Integer id, Volo volo, String numeroBiglietto, PrenotazioneCliente prenotazioneCliente, StatoBigliettoImbarco statoBigliettoImbarco, Set<Bagaglio> bagagli, Set<Posto> posti) {
         this.id = id;
-        this.prenotazione = prenotazione;
         this.volo = volo;
         this.numeroBiglietto = numeroBiglietto;
-        this.cliente = cliente;
+        this.prenotazioneCliente = prenotazioneCliente;
         this.statoBigliettoImbarco = statoBigliettoImbarco;
         this.bagagli = bagagli;
         this.posti = posti;
@@ -51,14 +55,6 @@ public class BigliettoImbarco {
 
     public void setId(Integer id) {
         this.id = id;
-    }
-
-    public Prenotazione getPrenotazione() {
-        return prenotazione;
-    }
-
-    public void setPrenotazione(Prenotazione prenotazione) {
-        this.prenotazione = prenotazione;
     }
 
     public Volo getVolo() {
@@ -77,12 +73,12 @@ public class BigliettoImbarco {
         this.numeroBiglietto = numeroBiglietto;
     }
 
-    public Cliente getCliente() {
-        return cliente;
+    public PrenotazioneCliente getPrenotazioneCliente() {
+        return prenotazioneCliente;
     }
 
-    public void setCliente(Cliente cliente) {
-        this.cliente = cliente;
+    public void setPrenotazioneCliente(PrenotazioneCliente prenotazioneCliente) {
+        this.prenotazioneCliente = prenotazioneCliente;
     }
 
     public StatoBigliettoImbarco getStatoBigliettoImbarco() {

@@ -1,11 +1,10 @@
 package it.zthecris.aircompany.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "clienti")
@@ -20,16 +19,20 @@ public class Cliente {
     private LocalDate data;
     @Column(name = "password", nullable = false)
     private String password;
+    // Lo stesso di Prenotazione, ma dal verso opposto.
+    @OneToMany(mappedBy = "cliente")
+    private Set<PrenotazioneCliente> prenotazioniClienti = new HashSet<>();
 
-    public Cliente() {
-    }
-
-    public Cliente(String cf, String nome, String cognome, LocalDate data, String password) {
+    public Cliente(String cf, String nome, String cognome, LocalDate data, String password, Set<PrenotazioneCliente> prenotazioniClienti) {
         this.cf = cf;
         this.nome = nome;
         this.cognome = cognome;
         this.data = data;
         this.password = password;
+        this.prenotazioniClienti = prenotazioniClienti;
+    }
+
+    public Cliente() {
     }
 
     public String getCf() {
@@ -70,5 +73,13 @@ public class Cliente {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public Set<PrenotazioneCliente> getPrenotazioniClienti() {
+        return prenotazioniClienti;
+    }
+
+    public void setPrenotazioniClienti(Set<PrenotazioneCliente> prenotazioniClienti) {
+        this.prenotazioniClienti = prenotazioniClienti;
     }
 }

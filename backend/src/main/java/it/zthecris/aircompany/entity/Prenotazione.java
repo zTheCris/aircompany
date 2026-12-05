@@ -19,22 +19,17 @@ public class Prenotazione {
     @JoinColumn(name = "fk_stato",nullable = false)
     private StatoPrenotazione statoPrenotazione;
 
-    @ManyToMany
-    @JoinTable(
-            name = "prenotazioni_clienti",
-            joinColumns = @JoinColumn(name = "fk_prenotazione",nullable = false),
-            inverseJoinColumns = @JoinColumn(name = "fk_cf",nullable = false)
-    )
-    private Set<Cliente> clienti = new HashSet<>();
-
+    // Dopo che ho creato la classe PrenotazioneCliente, posso definire la relazione tra prenotazioni e clienti. La relazione è molti a molti, quindi devo usare una Set di PrenotazioneCliente.
     @OneToMany(mappedBy = "prenotazione")
-    private Set<Pagamento> pagamenti;
+    private Set<PrenotazioneCliente> prenotazioniClienti = new HashSet<>();
+    @OneToMany(mappedBy = "prenotazione")
+    private Set<Pagamento> pagamenti = new HashSet<>();
 
-    public Prenotazione(Integer id, LocalDateTime dataPrenotazione, StatoPrenotazione statoPrenotazione, Set<Cliente> clienti, Set<Pagamento> pagamenti) {
+    public Prenotazione(Integer id, LocalDateTime dataPrenotazione, StatoPrenotazione statoPrenotazione, Set<PrenotazioneCliente> prenotazioniClienti, Set<Pagamento> pagamenti) {
         this.id = id;
         this.dataPrenotazione = dataPrenotazione;
         this.statoPrenotazione = statoPrenotazione;
-        this.clienti = clienti;
+        this.prenotazioniClienti = prenotazioniClienti;
         this.pagamenti = pagamenti;
     }
 
@@ -65,12 +60,12 @@ public class Prenotazione {
         this.statoPrenotazione = statoPrenotazione;
     }
 
-    public Set<Cliente> getClienti() {
-        return clienti;
+    public Set<PrenotazioneCliente> getPrenotazioniClienti() {
+        return prenotazioniClienti;
     }
 
-    public void setClienti(Set<Cliente> clienti) {
-        this.clienti = clienti;
+    public void setPrenotazioniClienti(Set<PrenotazioneCliente> prenotazioniClienti) {
+        this.prenotazioniClienti = prenotazioniClienti;
     }
 
     public Set<Pagamento> getPagamenti() {
