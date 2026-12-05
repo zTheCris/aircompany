@@ -32,6 +32,13 @@ public class Cliente {
         this.prenotazioniClienti = prenotazioniClienti;
     }
 
+    public Cliente(String cf, String nome, String cognome, LocalDate data) {
+        this.cf = cf;
+        this.nome = nome;
+        this.cognome = cognome;
+        this.data = data;
+    }
+
     public Cliente() {
     }
 
