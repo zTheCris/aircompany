@@ -55,7 +55,8 @@ public class SpringSecurityConfig {
         // Ora stesso discorso per le autorizzazioni. Sull'oggetto che gestisce le authHttp, determino la seguente:
 
         http.cors(cors -> cors.configurationSource(corsConfigurationSource()));
-
+        // 3. Definisco le regole di autorizzazione per le richieste HTTP. Tutti gli endpoint che non sono stati definiti, saranno accessibili solo se l'utente è autenticato.
+        // Per operazioni di POST, PUT e DELETE, l'utente deve avere il ruolo ADMIN. Per le GET, invece, l'utente deve essere autenticato.
         http.authorizeHttpRequests(auth -> auth
                 // Definisco su quali endpoint voglio usare l'autenticazione.
                 // Dato che l'autenticazione deve essere accessibile a tutti, definisco che il traffico su quell'endpoint è permesso a chiunque.
@@ -68,14 +69,27 @@ public class SpringSecurityConfig {
                 .requestMatchers(HttpMethod.POST,
                         "/aerei/**",
                         "/voli/**",
-                        "/aeroporti/**"
-                        ).hasRole("ADMIN")
+                        "/aeroporti/**",
+                        "/clienti/**",
+                        "/prenotazioni/**",
+                        "/passeggeri/**"
+                ).hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT,
                         "/aerei/**",
                         "/voli/**",
-                        "/aeroporti/**"
-                        ).hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE,"/aerei/**").hasRole("ADMIN")
+                        "/aeroporti/**",
+                        "/clienti/**",
+                        "/prenotazioni/**",
+                        "/passeggeri/**"
+                ).hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE,
+                        "/aerei/**",
+                        "/voli/**",
+                        "/aeroporti/**",
+                        "/clienti/**",
+                        "/prenotazioni/**",
+                        "/passeggeri/**"
+                ).hasRole("ADMIN")
                 // Applicarlo a qualsiasi richiesta.
                 .anyRequest()
                 //... SOLO se autenticate.

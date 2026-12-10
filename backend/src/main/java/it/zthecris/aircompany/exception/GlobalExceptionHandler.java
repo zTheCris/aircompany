@@ -1,9 +1,9 @@
 package it.zthecris.aircompany.exception;
 
-import io.jsonwebtoken.security.Password;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -61,6 +61,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String,Object>> gestisciMetodoNonSupportato(HttpRequestMethodNotSupportedException e){
         return buildResponse(HttpStatus.BAD_REQUEST,e.getLocalizedMessage());
     }
+    // Se un Cliente autenticato accede a una risorsa a cui non gli appartiene, lancio quest'eccezione.
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String,Object>> AccessDeniedException(AccessDeniedException e){
+        return buildResponse(HttpStatus.FORBIDDEN,e.getMessage());
+    }
 
 
     /*
@@ -97,6 +102,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String,Object>> PasswordInvalidException(PasswordInvalidException e){
         return buildResponse(HttpStatus.BAD_REQUEST,e.getMessage());
     }
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String,Object>> IllegalArgumentException(IllegalArgumentException e){
+        return buildResponse(HttpStatus.BAD_REQUEST,e.getMessage());
+    }
+
      /*
     ======================================================================
                         ECCEZZIONI ALREADY EXISTS

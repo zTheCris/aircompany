@@ -13,7 +13,7 @@ public class Passeggero {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-    @Column(name = "cf",nullable = false,length = 16)
+    @Column(name = "cf", nullable = false, length = 16)
     private String cf;
     @Column(name = "nome", nullable = false, length = 255)
     private String nome;
@@ -22,17 +22,17 @@ public class Passeggero {
     @Column(name = "data", nullable = false)
     private LocalDate data;
     @ManyToOne
-    @JoinColumn(name = "fk_prenotazione",nullable = false)
+    @JoinColumn(name = "fk_prenotazione", nullable = false)
     private Prenotazione prenotazione;
     // ESEMPIO: CARTA IDENTITA, O PASSAPORTO.
-    @Column(name = "tipo_documento",length = 20)
+    @Column(name = "tipo_documento", length = 20)
     @Enumerated(EnumType.STRING)
     private TipoDocumento tipoDocumento;
 
-    @Column(name = "paese_emittente",length = 2)
+    @Column(name = "paese_emittente", length = 2)
     // ES: US,IT,ES,...
     private String paeseEmittente;
-    @Column(name = "numero_documento",length = 30)
+    @Column(name = "numero_documento", length = 30)
     private String numeroDocumento;
 
 
@@ -123,4 +123,5 @@ public class Passeggero {
     public void setNumeroDocumento(String numeroDocumento) {
         this.numeroDocumento = numeroDocumento;
     }
+
 }

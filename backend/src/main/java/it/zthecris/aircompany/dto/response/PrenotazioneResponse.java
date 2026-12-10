@@ -6,14 +6,23 @@ import java.util.Set;
 
 public class PrenotazioneResponse {
     private Integer id;
+    private String numeroVolo;
+    private String aeroportoPartenza;
+    private String aeroportoDestinazione;
     private LocalDateTime dataPrenotazione;
     private String statoPrenotazione;
+    private ClienteResponse clienteCreatore;
     private Set<PasseggeroResponse> passeggeri = new HashSet<>();
 
-    public PrenotazioneResponse(Integer id, LocalDateTime dataPrenotazione, String statoPrenotazione, Set<PasseggeroResponse> passeggeri) {
+
+    public PrenotazioneResponse(Integer id, String numeroVolo, String aeroportoPartenza, String aeroportoDestinazione, LocalDateTime dataPrenotazione, String statoPrenotazione, ClienteResponse clienteCreatore, Set<PasseggeroResponse> passeggeri) {
         this.id = id;
+        this.numeroVolo = numeroVolo;
+        this.aeroportoPartenza = aeroportoPartenza;
+        this.aeroportoDestinazione = aeroportoDestinazione;
         this.dataPrenotazione = dataPrenotazione;
         this.statoPrenotazione = statoPrenotazione;
+        this.clienteCreatore = clienteCreatore;
         this.passeggeri = passeggeri;
     }
 
@@ -26,6 +35,30 @@ public class PrenotazioneResponse {
 
     public void setId(Integer id) {
         this.id = id;
+    }
+
+    public String getNumeroVolo() {
+        return numeroVolo;
+    }
+
+    public void setNumeroVolo(String numeroVolo) {
+        this.numeroVolo = numeroVolo;
+    }
+
+    public String getAeroportoPartenza() {
+        return aeroportoPartenza;
+    }
+
+    public void setAeroportoPartenza(String aeroportoPartenza) {
+        this.aeroportoPartenza = aeroportoPartenza;
+    }
+
+    public String getAeroportoDestinazione() {
+        return aeroportoDestinazione;
+    }
+
+    public void setAeroportoDestinazione(String aeroportoDestinazione) {
+        this.aeroportoDestinazione = aeroportoDestinazione;
     }
 
     public LocalDateTime getDataPrenotazione() {
@@ -42,6 +75,14 @@ public class PrenotazioneResponse {
 
     public void setStatoPrenotazione(String statoPrenotazione) {
         this.statoPrenotazione = statoPrenotazione;
+    }
+
+    public ClienteResponse getClienteCreatore() {
+        return clienteCreatore;
+    }
+
+    public void setClienteCreatore(ClienteResponse clienteCreatore) {
+        this.clienteCreatore = clienteCreatore;
     }
 
     public Set<PasseggeroResponse> getPasseggeri() {

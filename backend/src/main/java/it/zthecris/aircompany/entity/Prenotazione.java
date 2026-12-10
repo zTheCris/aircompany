@@ -30,7 +30,8 @@ public class Prenotazione {
 
     @OneToMany(mappedBy = "prenotazione")
     private Set<Pagamento> pagamenti = new HashSet<>();
-    @OneToMany(mappedBy = "prenotazione")
+    // La PERSIST mi serve perchè quando creo una prenotazione è probabile che devo anche creare nuovi passeggeri! Hibernate in automatico quando farà la save salverà anche i nuovi passeggeri.
+    @OneToMany(mappedBy = "prenotazione", cascade = CascadeType.PERSIST)
     private Set<Passeggero> passeggeri = new HashSet<>();
 
     public Prenotazione(Integer id, LocalDateTime dataPrenotazione, StatoPrenotazione statoPrenotazione, Cliente cliente, Volo volo, Set<Pagamento> pagamenti, Set<Passeggero> passeggeri) {
