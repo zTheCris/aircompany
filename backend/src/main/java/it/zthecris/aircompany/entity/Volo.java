@@ -35,8 +35,11 @@ public class Volo {
     private Set<BigliettoImbarco> bigliettiImbarco = new HashSet<>();
     @OneToMany(mappedBy = "volo")
     private Set<Posto> posti = new HashSet<>();
+    @OneToMany(mappedBy = "volo")
+    private Set<Prenotazione> prenotazioni = new HashSet<>();
 
-    public Volo(Integer id, String numeroVolo, Aeroporto aeroportoPartenza, Aeroporto aeroportoDestinazione, StatoVolo stato, Aereo aereo, LocalDateTime orarioPartenza, LocalDateTime orarioArrivo, Set<BigliettoImbarco> bigliettiImbarco, Set<Posto> posti) {
+
+    public Volo(Integer id, String numeroVolo, Aeroporto aeroportoPartenza, Aeroporto aeroportoDestinazione, StatoVolo stato, Aereo aereo, LocalDateTime orarioPartenza, LocalDateTime orarioArrivo, Set<BigliettoImbarco> bigliettiImbarco, Set<Posto> posti, Set<Prenotazione> prenotazioni) {
         this.id = id;
         this.numeroVolo = numeroVolo;
         this.aeroportoPartenza = aeroportoPartenza;
@@ -47,6 +50,7 @@ public class Volo {
         this.orarioArrivo = orarioArrivo;
         this.bigliettiImbarco = bigliettiImbarco;
         this.posti = posti;
+        this.prenotazioni = prenotazioni;
     }
 
     public Volo() {
@@ -130,5 +134,13 @@ public class Volo {
 
     public void setPosti(Set<Posto> posti) {
         this.posti = posti;
+    }
+
+    public Set<Prenotazione> getPrenotazioni() {
+        return prenotazioni;
+    }
+
+    public void setPrenotazioni(Set<Prenotazione> prenotazioni) {
+        this.prenotazioni = prenotazioni;
     }
 }

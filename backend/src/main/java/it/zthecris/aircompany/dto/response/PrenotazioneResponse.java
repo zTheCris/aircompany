@@ -8,9 +8,9 @@ public class PrenotazioneResponse {
     private Integer id;
     private LocalDateTime dataPrenotazione;
     private String statoPrenotazione;
-    private Set<ClienteResponse> passeggeri = new HashSet<>();
+    private Set<PasseggeroResponse> passeggeri = new HashSet<>();
 
-    public PrenotazioneResponse(Integer id, LocalDateTime dataPrenotazione, String statoPrenotazione, Set<ClienteResponse> passeggeri) {
+    public PrenotazioneResponse(Integer id, LocalDateTime dataPrenotazione, String statoPrenotazione, Set<PasseggeroResponse> passeggeri) {
         this.id = id;
         this.dataPrenotazione = dataPrenotazione;
         this.statoPrenotazione = statoPrenotazione;
@@ -44,11 +44,11 @@ public class PrenotazioneResponse {
         this.statoPrenotazione = statoPrenotazione;
     }
 
-    public Set<ClienteResponse> getPasseggeri() {
+    public Set<PasseggeroResponse> getPasseggeri() {
         return passeggeri;
     }
 
-    public void setPasseggeri(Set<ClienteResponse> passeggeri) {
+    public void setPasseggeri(Set<PasseggeroResponse> passeggeri) {
         this.passeggeri = passeggeri;
     }
 }

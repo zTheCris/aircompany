@@ -18,8 +18,8 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler {
     private ResponseEntity<Map<String,Object>> buildResponse(HttpStatus stato,String messaggio ) {
         Map<String,Object> corpoRet = new HashMap<>();
-        corpoRet.put("stato:", stato.value());
-        corpoRet.put("messaggio:", messaggio);
+        corpoRet.put("stato", stato.value());
+        corpoRet.put("messaggio", messaggio);
         return ResponseEntity.status(stato).body(corpoRet);
     }
 

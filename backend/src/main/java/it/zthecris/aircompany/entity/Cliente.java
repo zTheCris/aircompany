@@ -20,23 +20,17 @@ public class Cliente {
     @Column(name = "password", nullable = false)
     private String password;
     // Lo stesso di Prenotazione, ma dal verso opposto.
-    @OneToMany(mappedBy = "cliente")
-    private Set<PrenotazioneCliente> prenotazioniClienti = new HashSet<>();
 
-    public Cliente(String cf, String nome, String cognome, LocalDate data, String password, Set<PrenotazioneCliente> prenotazioniClienti) {
+    @OneToMany(mappedBy = "cliente")
+    private Set<Prenotazione> prenotazioni = new HashSet<>();
+
+    public Cliente(String cf, String nome, String cognome, LocalDate data, String password, Set<Prenotazione> prenotazioni) {
         this.cf = cf;
         this.nome = nome;
         this.cognome = cognome;
         this.data = data;
         this.password = password;
-        this.prenotazioniClienti = prenotazioniClienti;
-    }
-
-    public Cliente(String cf, String nome, String cognome, LocalDate data) {
-        this.cf = cf;
-        this.nome = nome;
-        this.cognome = cognome;
-        this.data = data;
+        this.prenotazioni = prenotazioni;
     }
 
     public Cliente() {
@@ -82,11 +76,11 @@ public class Cliente {
         this.password = password;
     }
 
-    public Set<PrenotazioneCliente> getPrenotazioniClienti() {
-        return prenotazioniClienti;
+    public Set<Prenotazione> getPrenotazioni() {
+        return prenotazioni;
     }
 
-    public void setPrenotazioniClienti(Set<PrenotazioneCliente> prenotazioniClienti) {
-        this.prenotazioniClienti = prenotazioniClienti;
+    public void setPrenotazioni(Set<Prenotazione> prenotazioni) {
+        this.prenotazioni = prenotazioni;
     }
 }

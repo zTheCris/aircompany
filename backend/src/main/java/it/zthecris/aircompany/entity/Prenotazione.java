@@ -18,19 +18,29 @@ public class Prenotazione {
     @ManyToOne
     @JoinColumn(name = "fk_stato",nullable = false)
     private StatoPrenotazione statoPrenotazione;
+    // Il cliente autenticato che ha effettuato la prenotazione.
+    @ManyToOne
+    @JoinColumn(name = "fk_cliente_creatore", nullable = false)
+    private Cliente cliente;
 
+    @ManyToOne
+    @JoinColumn(name = "fk_volo", nullable = false)
+    private Volo volo;
     // Dopo che ho creato la classe PrenotazioneCliente, posso definire la relazione tra prenotazioni e clienti. La relazione è molti a molti, quindi devo usare una Set di PrenotazioneCliente.
-    @OneToMany(mappedBy = "prenotazione")
-    private Set<PrenotazioneCliente> prenotazioniClienti = new HashSet<>();
+
     @OneToMany(mappedBy = "prenotazione")
     private Set<Pagamento> pagamenti = new HashSet<>();
+    @OneToMany(mappedBy = "prenotazione")
+    private Set<Passeggero> passeggeri = new HashSet<>();
 
-    public Prenotazione(Integer id, LocalDateTime dataPrenotazione, StatoPrenotazione statoPrenotazione, Set<PrenotazioneCliente> prenotazioniClienti, Set<Pagamento> pagamenti) {
+    public Prenotazione(Integer id, LocalDateTime dataPrenotazione, StatoPrenotazione statoPrenotazione, Cliente cliente, Volo volo, Set<Pagamento> pagamenti, Set<Passeggero> passeggeri) {
         this.id = id;
         this.dataPrenotazione = dataPrenotazione;
         this.statoPrenotazione = statoPrenotazione;
-        this.prenotazioniClienti = prenotazioniClienti;
+        this.cliente = cliente;
+        this.volo = volo;
         this.pagamenti = pagamenti;
+        this.passeggeri = passeggeri;
     }
 
     public Prenotazione() {
@@ -60,12 +70,20 @@ public class Prenotazione {
         this.statoPrenotazione = statoPrenotazione;
     }
 
-    public Set<PrenotazioneCliente> getPrenotazioniClienti() {
-        return prenotazioniClienti;
+    public Cliente getCliente() {
+        return cliente;
     }
 
-    public void setPrenotazioniClienti(Set<PrenotazioneCliente> prenotazioniClienti) {
-        this.prenotazioniClienti = prenotazioniClienti;
+    public void setCliente(Cliente cliente) {
+        this.cliente = cliente;
+    }
+
+    public Volo getVolo() {
+        return volo;
+    }
+
+    public void setVolo(Volo volo) {
+        this.volo = volo;
     }
 
     public Set<Pagamento> getPagamenti() {
@@ -74,5 +92,13 @@ public class Prenotazione {
 
     public void setPagamenti(Set<Pagamento> pagamenti) {
         this.pagamenti = pagamenti;
+    }
+
+    public Set<Passeggero> getPasseggeri() {
+        return passeggeri;
+    }
+
+    public void setPasseggeri(Set<Passeggero> passeggeri) {
+        this.passeggeri = passeggeri;
     }
 }

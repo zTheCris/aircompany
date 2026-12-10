@@ -8,30 +8,29 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
     private final ClienteRepository clienteRepository;
-    private final PasswordEncoder passwordEncoder;
 
-    public CustomUserDetailsService(ClienteRepository clienteRepository, PasswordEncoder passwordEncoder) {
+    public CustomUserDetailsService(ClienteRepository clienteRepository) {
         this.clienteRepository = clienteRepository;
-        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     @NullMarked
     public UserDetails loadUserByUsername(String cf) throws UsernameNotFoundException {
         Cliente cliente = clienteRepository.findById(cf).orElseThrow(() -> new ClienteNotFoundException("Cliente non trovato."));
-        // Ritorno l'oggetto UserDetails.
+        // Per mettere un utente admin, possiamo o gestirlo lato database dove c'è il campo "RUOLO" e può essere
+        // modificato da un amministratore, oppure lo mettiamo lato Java tramite condizione, ad esempio se il CF è di qualcuno.
         if(cliente.getCf().equalsIgnoreCase("PRZCST06P21H501E"))
             return User.builder()
                     .username(cliente.getCf())
                     .password(cliente.getPassword())
                     .roles("ADMIN")
                     .build();
+        // Ritorno l'oggetto UserDetails.
         return User.builder()
                 .username(cliente.getCf())
                 .password(cliente.getPassword())
