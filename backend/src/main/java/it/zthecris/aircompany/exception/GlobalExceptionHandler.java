@@ -93,6 +93,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String,Object>> VoloNotFoundException(VoloNotFoundException e){
         return buildResponse(HttpStatus.NOT_FOUND,e.getMessage());
     }
+    @ExceptionHandler(PrenotazioneNotFoundException.class)
+    public ResponseEntity<Map<String,Object>> PrenotazioneNotFoundException(PrenotazioneNotFoundException e){
+        return buildResponse(HttpStatus.NOT_FOUND,e.getMessage());
+    }
+    @ExceptionHandler(PagamentoNotFoundException.class)
+    public ResponseEntity<Map<String,Object>> PagamentoNotFoundException(PagamentoNotFoundException e){
+        return buildResponse(HttpStatus.NOT_FOUND,e.getMessage());
+    }
+    @ExceptionHandler(StatoPagamentoNotFoundException.class)
+    public ResponseEntity<Map<String,Object>> StatoPagamentoNotFoundException(StatoPagamentoNotFoundException e){
+        return buildResponse(HttpStatus.NOT_FOUND,e.getMessage());
+    }
     /*
     ======================================================================
                         ECCEZZIONI INVALID

@@ -1,5 +1,6 @@
 package it.zthecris.aircompany.dto.response;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -13,9 +14,12 @@ public class PrenotazioneResponse {
     private String statoPrenotazione;
     private ClienteResponse clienteCreatore;
     private Set<PasseggeroResponse> passeggeri = new HashSet<>();
+    private BigDecimal prezzoPrenotato;
+    private BigDecimal importoTotale;
+    private String valuta;
 
 
-    public PrenotazioneResponse(Integer id, String numeroVolo, String aeroportoPartenza, String aeroportoDestinazione, LocalDateTime dataPrenotazione, String statoPrenotazione, ClienteResponse clienteCreatore, Set<PasseggeroResponse> passeggeri) {
+    public PrenotazioneResponse(Integer id, String numeroVolo, String aeroportoPartenza, String aeroportoDestinazione, LocalDateTime dataPrenotazione, String statoPrenotazione, ClienteResponse clienteCreatore, Set<PasseggeroResponse> passeggeri, BigDecimal prezzoPrenotato, BigDecimal importoTotale, String valuta) {
         this.id = id;
         this.numeroVolo = numeroVolo;
         this.aeroportoPartenza = aeroportoPartenza;
@@ -24,6 +28,9 @@ public class PrenotazioneResponse {
         this.statoPrenotazione = statoPrenotazione;
         this.clienteCreatore = clienteCreatore;
         this.passeggeri = passeggeri;
+        this.prezzoPrenotato = prezzoPrenotato;
+        this.importoTotale = importoTotale;
+        this.valuta = valuta;
     }
 
     public PrenotazioneResponse() {
@@ -91,5 +98,29 @@ public class PrenotazioneResponse {
 
     public void setPasseggeri(Set<PasseggeroResponse> passeggeri) {
         this.passeggeri = passeggeri;
+    }
+
+    public BigDecimal getPrezzoPrenotato() {
+        return prezzoPrenotato;
+    }
+
+    public void setPrezzoPrenotato(BigDecimal prezzoPrenotato) {
+        this.prezzoPrenotato = prezzoPrenotato;
+    }
+
+    public BigDecimal getImportoTotale() {
+        return importoTotale;
+    }
+
+    public void setImportoTotale(BigDecimal importoTotale) {
+        this.importoTotale = importoTotale;
+    }
+
+    public String getValuta() {
+        return valuta;
+    }
+
+    public void setValuta(String valuta) {
+        this.valuta = valuta;
     }
 }

@@ -5,7 +5,7 @@ import it.zthecris.aircompany.dto.request.PrenotazioneRequest;
 import it.zthecris.aircompany.dto.response.PrenotazioneResponse;
 import it.zthecris.aircompany.entity.*;
 import it.zthecris.aircompany.exception.ClienteNotFoundException;
-import it.zthecris.aircompany.exception.PrenotazioneNotFound;
+import it.zthecris.aircompany.exception.PrenotazioneNotFoundException;
 import it.zthecris.aircompany.exception.VoloNotFoundException;
 import it.zthecris.aircompany.repository.*;
 import it.zthecris.aircompany.utility.PasseggeroMapper;
@@ -16,6 +16,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
@@ -54,7 +55,7 @@ public class PrenotazioneService {
 
     public PrenotazioneResponse getById(Integer id) {
         Prenotazione prenotazione = prenotazioneRepository.findById(id)
-                .orElseThrow(() -> new PrenotazioneNotFound("Prenotazione non trovata."));
+                .orElseThrow(() -> new PrenotazioneNotFoundException("Prenotazione non trovata."));
         return prenotazioneMapper.toPrenotazioneResponse(prenotazione);
     }
 
@@ -82,9 +83,12 @@ public class PrenotazioneService {
 
     @Transactional
     public PrenotazioneResponse addPrenotazione(PrenotazioneRequest prenotazioneRequest) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         // In questo modo, mi ricavo l'utente LOGGATO che sta effettuando la prenotazione.
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        // Estraggo lo username dall'autenticazione dell'utente che ha chiamato l'endpoint
         String cf = authentication != null ? authentication.getName() : "";
+
         Cliente cliente = clienteRepository.findById(cf)
                 .orElseThrow(() -> new ClienteNotFoundException("Cliente non trovato."));
         Prenotazione prenotazione = new Prenotazione();
@@ -110,8 +114,16 @@ public class PrenotazioneService {
         prenotazione.setDataPrenotazione(LocalDateTime.now());
         prenotazione.setVolo(volo);
         prenotazione.setStatoPrenotazione(statoPrenotazione);
+        // Devo congelare il prezzo del volo a quando l'utente ha prenotato cosi che se cambia rimane l'informazione salvata.
+        prenotazione.setPrezzoPrenotato(volo.getPrezzoBase());
+        // Per ora, la valuta rimane congelata in base a quella del volo. In futuro, questo verrà calcolato da una funzione convertitrice.
+        prenotazione.setValuta(volo.getValuta());
+        // Ora calcolo l'importo in base a quanti passeggeri ci sono, e il prezzo della prenotazione non cambia.
+        prenotazione.setImportoTotale(calcolaImporto(prenotazione));
         return prenotazioneMapper.toPrenotazioneResponse(prenotazioneRepository.save(prenotazione));
     }
+
+
 
     /*
      ==================================================================
@@ -122,7 +134,7 @@ public class PrenotazioneService {
     public PrenotazioneResponse modificaPrenotazione(Integer id,PrenotazioneRequest prenotazioneRequest) {
         // Recupero la prenotazione tramite ID
         Prenotazione prenotazione = prenotazioneRepository.findById(id)
-                .orElseThrow(() -> new PrenotazioneNotFound("Prenotazione non trovata."));
+                .orElseThrow(() -> new PrenotazioneNotFoundException("Prenotazione non trovata."));
         // Adesso, verifico se il cliente che ha creato la prenotazione sia effettivametne lo stesso che la sta modificando.
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String cfAuth = authentication != null ? authentication.getName() : "";
@@ -168,6 +180,8 @@ public class PrenotazioneService {
         prenotazione.getPasseggeri().removeAll(passeggeriRimossi);
         // Lo stato della prenotazione, verrà aggiornato in un altro metodo.
         passeggeroRepository.deleteAll(passeggeriRimossi);
+        // Adesso però, devo anche aggiornare l'importo reale della prenotazione con i passeggeri in meno.
+        prenotazione.setImportoTotale(calcolaImporto(prenotazione));
         // Ora che ho fatto tutto, salvo.
         return prenotazioneMapper.toPrenotazioneResponse(prenotazioneRepository.save(prenotazione));
         // Le altre informazioni, come il volo, la data di prenotazione e il cliente che ha effettuato la prenotazione, non possono essere modificate.
@@ -181,7 +195,7 @@ public class PrenotazioneService {
     @Transactional
     public String deletePrenotazione(Integer id) {
         Prenotazione prenotazione = prenotazioneRepository.findById(id)
-                .orElseThrow(() -> new PrenotazioneNotFound("Prenotazione non trovata."));
+                .orElseThrow(() -> new PrenotazioneNotFoundException("Prenotazione non trovata."));
         // Invece che eliminare direttamente la prenotazione, la metto in stato "ANNULLATA". In questo modo, il cliente può vedere la prenotazione annullata e non perderla.
         StatoPrenotazione statoAnnullata = statoPrenotazioneRepository.findByNome("ANNULLATA")
                 .orElseThrow(() -> new RuntimeException("Errore: non sono riuscito a trovare lo stato ANNULLATA."));
@@ -189,5 +203,22 @@ public class PrenotazioneService {
         prenotazioneRepository.save(prenotazione);
         // In questo modo, se vogliamo vedere le prenotazioni annullate di un passeggero, possiamo farlo. Se invece vogliamo vedere solo le prenotazioni attive, possiamo filtrare per stato diverso da ANNULLATA.
         return "Prenotazione cancellata correttamente.";
+    }
+   /*
+     ==================================================================
+                           METODI PRIVATI
+     ==================================================================
+    */
+
+    /**
+     * L'importo della prenotazione cambia in base a quanti passeggeri sono prenotati.
+     * @param prenotazione
+     * @return
+     */
+    private BigDecimal calcolaImporto(Prenotazione prenotazione) {
+        BigDecimal prezzoRet = prenotazione.getPrezzoPrenotato();
+        prezzoRet = prezzoRet.multiply(BigDecimal.valueOf(prenotazione.getPasseggeri().size()));
+        //
+        return prezzoRet;
     }
 }

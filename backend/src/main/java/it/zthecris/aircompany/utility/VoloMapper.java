@@ -20,7 +20,9 @@ public class VoloMapper {
         volo.setNumeroVolo(voloRequest.getNumeroVolo());
         volo.setOrarioPartenza(voloRequest.getOrarioPartenza());
         volo.setOrarioArrivo(voloRequest.getOrarioArrivo());
-        // Le foreign key vanno settate dal service.
+        volo.setPrezzoBase(voloRequest.getPrezzoBase());
+        volo.setValuta(voloRequest.getValuta());
+        // Le foreign key e il prezzo vanno settati dal service.
         return volo;
     }
     public VoloResponse toVoloResponse(Volo volo){
@@ -33,13 +35,17 @@ public class VoloMapper {
                 aeroportoMapper.toAeroportoResponse(volo.getAeroportoDestinazione()),
                 volo.getStato().getNome(),
                 volo.getOrarioPartenza(),
-                volo.getOrarioArrivo()
+                volo.getOrarioArrivo(),
+                volo.getPrezzoBase(),
+                volo.getValuta()
         );
     }
     public void updateVoloFromRequest(Volo volo, VoloRequest voloRequest){
         volo.setNumeroVolo(voloRequest.getNumeroVolo());
         volo.setOrarioPartenza(voloRequest.getOrarioPartenza());
         volo.setOrarioArrivo(voloRequest.getOrarioArrivo());
+        volo.setPrezzoBase(voloRequest.getPrezzoBase());
+        volo.setValuta(voloRequest.getValuta());
         // Le foreign key vanno settate dal service.
     }
 }

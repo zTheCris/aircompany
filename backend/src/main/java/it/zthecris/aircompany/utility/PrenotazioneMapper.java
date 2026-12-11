@@ -27,15 +27,11 @@ public class PrenotazioneMapper {
                 clienteMapper.toClienteResponse(prenotazione.getCliente()),
                 prenotazione.getPasseggeri().stream()
                         .map(passeggeroMapper::toPasseggeroResponse)
-                        .collect(Collectors.toSet())
+                        .collect(Collectors.toSet()),
+                prenotazione.getPrezzoPrenotato(),
+                prenotazione.getImportoTotale(),
+                prenotazione.getValuta()
         );
-    }
-    public void updatePrenotazione(Prenotazione prenotazioneVecchia, Prenotazione prenotazioneNuova){
-        // Aggiorno tutti i campi tranne l'id, la data di prenotazione e il cliente che ha effettuato la prenotazione.
-        prenotazioneVecchia.setStatoPrenotazione(prenotazioneNuova.getStatoPrenotazione());
-        prenotazioneVecchia.setVolo(prenotazioneNuova.getVolo());
-        prenotazioneVecchia.setPasseggeri(prenotazioneNuova.getPasseggeri());
-
     }
 
 }

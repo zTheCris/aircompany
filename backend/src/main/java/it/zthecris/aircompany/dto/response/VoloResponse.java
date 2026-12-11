@@ -1,5 +1,6 @@
 package it.zthecris.aircompany.dto.response;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class VoloResponse {
@@ -11,8 +12,11 @@ public class VoloResponse {
     private String stato;
     private LocalDateTime orarioPartenza;
     private LocalDateTime orarioArrivo;
+    private BigDecimal prezzoBase;
+    private String valuta;
 
-    public VoloResponse(Integer id, String numeroVolo, AereoResponse aereo, AeroportoResponse aeroportoPartenza, AeroportoResponse aeroportoDestinazione, String stato, LocalDateTime orarioPartenza, LocalDateTime orarioArrivo) {
+
+    public VoloResponse(Integer id, String numeroVolo, AereoResponse aereo, AeroportoResponse aeroportoPartenza, AeroportoResponse aeroportoDestinazione, String stato, LocalDateTime orarioPartenza, LocalDateTime orarioArrivo, BigDecimal prezzoBase, String valuta) {
         this.id = id;
         this.numeroVolo = numeroVolo;
         this.aereo = aereo;
@@ -21,7 +25,10 @@ public class VoloResponse {
         this.stato = stato;
         this.orarioPartenza = orarioPartenza;
         this.orarioArrivo = orarioArrivo;
+        this.prezzoBase = prezzoBase;
+        this.valuta = valuta;
     }
+
     public VoloResponse() {
     }
 
@@ -87,6 +94,22 @@ public class VoloResponse {
 
     public void setOrarioArrivo(LocalDateTime orarioArrivo) {
         this.orarioArrivo = orarioArrivo;
+    }
+
+    public BigDecimal getPrezzoBase() {
+        return prezzoBase;
+    }
+
+    public void setPrezzoBase(BigDecimal prezzoBase) {
+        this.prezzoBase = prezzoBase;
+    }
+
+    public String getValuta() {
+        return valuta;
+    }
+
+    public void setValuta(String valuta) {
+        this.valuta = valuta;
     }
 }
 

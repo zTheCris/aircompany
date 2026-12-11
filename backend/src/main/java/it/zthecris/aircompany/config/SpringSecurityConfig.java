@@ -24,16 +24,16 @@ import java.util.List;
 @Configuration
 public class SpringSecurityConfig {
     @Bean
-    public CorsConfigurationSource corsConfigurationSource(){
+    public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
         //  Quali origini permetto?
         corsConfiguration.setAllowedOrigins(List.of("http://localhost:4200"));
 
         // Quali metodi HTTP?
-        corsConfiguration.setAllowedMethods(List.of("GET","POST","PUT","DELETE"));
+        corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
 
         // Nell'header della richiesta, cosa permetto che mi arriva?
-        corsConfiguration.setAllowedHeaders(List.of("Authorization","Content-Type"));
+        corsConfiguration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
 
         // Di default, l'autorizzazione avviene tramite Cookie, quindi la disabilito
         corsConfiguration.setAllowCredentials(false);
@@ -42,15 +42,16 @@ public class SpringSecurityConfig {
         UrlBasedCorsConfigurationSource sorgente = new UrlBasedCorsConfigurationSource();
 
         // Non ne ho idea che significa /**, ma ora gli passo la configurazione che ho creato
-        sorgente.registerCorsConfiguration("/**",corsConfiguration);
+        sorgente.registerCorsConfiguration("/**", corsConfiguration);
         return sorgente;
     }
+
     // La prima cosa che faccio, è agire sulle varie catene di sicurezza e specifico i vari comportamenti.
     // Spring Security si occuperà della gestione HTTP e la manderà a questo metodo.
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
         // 1. Disattivo il CSRF. Lo disattivo perchè in un architettura con Jwt STATELESS, non è necessario
-        http.csrf(csrf ->csrf.disable());
+        http.csrf(csrf -> csrf.disable());
         // 2. Definisco come le richieste HTTP vengono autorizzate.
         // Ora stesso discorso per le autorizzazioni. Sull'oggetto che gestisce le authHttp, determino la seguente:
 
@@ -58,42 +59,58 @@ public class SpringSecurityConfig {
         // 3. Definisco le regole di autorizzazione per le richieste HTTP. Tutti gli endpoint che non sono stati definiti, saranno accessibili solo se l'utente è autenticato.
         // Per operazioni di POST, PUT e DELETE, l'utente deve avere il ruolo ADMIN. Per le GET, invece, l'utente deve essere autenticato.
         http.authorizeHttpRequests(auth -> auth
-                // Definisco su quali endpoint voglio usare l'autenticazione.
-                // Dato che l'autenticazione deve essere accessibile a tutti, definisco che il traffico su quell'endpoint è permesso a chiunque.
-                .requestMatchers("/autenticazione/**","/swagger-ui/**","/v3/api-docs/**", "/swagger-ui.html").permitAll()
-               // Le GET dei clienti le possono fare solo gli admin.
+
+                // ENDPOINT PUBBLICI
+                .requestMatchers(
+                        "/autenticazione/**",
+                        "/swagger-ui/**",
+                        "/v3/api-docs/**",
+                        "/swagger-ui.html"
+                ).permitAll()
+
+                // GET: SOLO ADMIN
                 .requestMatchers(HttpMethod.GET,
-                        "/clienti/**"
+                        "/clienti/**",
+                        "/prenotazioni/**",
+                        "/pagamenti/**"
                 ).hasRole("ADMIN")
-                // Le chiamate POST,PUT,e DELETE negli endpoint protetti, possono essere eseguite SOLO da chi in memoria ha il ruolo ADMIN.
+
+                // POST: SOLO ADMIN
                 .requestMatchers(HttpMethod.POST,
                         "/aerei/**",
                         "/voli/**",
                         "/aeroporti/**",
                         "/clienti/**",
                         "/prenotazioni/**",
-                        "/passeggeri/**"
+                        "/passeggeri/**",
+                        "/pagamenti/**"
                 ).hasRole("ADMIN")
+
+                // PUT: SOLO ADMIN
                 .requestMatchers(HttpMethod.PUT,
                         "/aerei/**",
                         "/voli/**",
                         "/aeroporti/**",
                         "/clienti/**",
                         "/prenotazioni/**",
-                        "/passeggeri/**"
+                        "/passeggeri/**",
+                        "/pagamenti/**"
                 ).hasRole("ADMIN")
+
+                // DELETE: SOLO ADMIN
                 .requestMatchers(HttpMethod.DELETE,
                         "/aerei/**",
                         "/voli/**",
                         "/aeroporti/**",
                         "/clienti/**",
                         "/prenotazioni/**",
-                        "/passeggeri/**"
+                        "/passeggeri/**",
+                        "/pagamenti/**"
                 ).hasRole("ADMIN")
-                // Applicarlo a qualsiasi richiesta.
-                .anyRequest()
-                //... SOLO se autenticate.
-                .authenticated());
+
+                // TUTTI GLI ALTRI ENDPOINT RICHIEDONO AUTENTICAZIONE
+                .anyRequest().authenticated()
+        );
         http.sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
 
@@ -113,7 +130,7 @@ public class SpringSecurityConfig {
 
     // Il metodo che crittografa la password tramite BCrypt.
     @Bean
-    public static PasswordEncoder passwordEncoder(){
+    public static PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 // VECCHIO METODO SE DOVEVO SALVARMI IN MEMORIA GLI UTENTI ALLA PARTENZA
@@ -152,7 +169,7 @@ public class SpringSecurityConfig {
      al MioUserDetailsService, che comunica con il database tramtie UtenteRepository.
      */
     @Bean
-    public DaoAuthenticationProvider daoAuthenticationProvider(CustomUserDetailsService customUserDetailsService, PasswordEncoder passwordEncoder){
+    public DaoAuthenticationProvider daoAuthenticationProvider(CustomUserDetailsService customUserDetailsService, PasswordEncoder passwordEncoder) {
         // Instanzio l'oggetto di ritorno, settandogli da subito l'utente (è Spring Security che lo gestisce.)
         DaoAuthenticationProvider daoAuthenticationProviderRet = new DaoAuthenticationProvider(customUserDetailsService);
         // Non esiste un costruttore con UserDetails e PasswordEncoder, quindi lo devo settare e poi ritorno l'oggetto
@@ -166,7 +183,8 @@ public class SpringSecurityConfig {
      */
     @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter(JwtService jwtService, CustomUserDetailsService customUserDetailsService) {
-        return new JwtAuthenticationFilter(jwtService,customUserDetailsService);
+        return new JwtAuthenticationFilter(jwtService, customUserDetailsService);
     }
 
 }
+

@@ -1,11 +1,15 @@
 package it.zthecris.aircompany.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * Alla creazione di un Volo, è necessario specificare il Prezzo base di quest'ultimo.
+ * Questo perchè, durante la prenotazione, viene simulato un "prezzo dinamico" in base a quanti passeggeri si trovano nel volo.
+ *
+ */
 public class VoloRequest {
     @NotBlank(message = "Il numero di volo non è stato inserito.")
     @Size (max = 6, message = "Il numero del volo non può superare i 6 caratteri.")
@@ -24,8 +28,15 @@ public class VoloRequest {
     private LocalDateTime orarioPartenza;
     @NotNull(message = "L'orario di destinazione del volo non è stato inserito.")
     private LocalDateTime orarioArrivo;
+    @NotNull(message = "Il prezzo base del volo non è stato inserito.")
+    @Positive(message = "Il prezzo base del volo deve essere valido.")
+    private BigDecimal prezzoBase;
+    @NotBlank(message = "La valuta del prezzo base del volo non è stata inserita.")
+    @Size(max = 3,min = 3,message = "La valuta deve essere valida. Esempio: EUR, USD, YEN")
+    private String valuta;
 
-    public VoloRequest(String numeroVolo, String codiceAeroportoPartenza, String codiceAeroportoDestinazione, String stato, Integer idAereo, LocalDateTime orarioPartenza, LocalDateTime orarioArrivo) {
+
+    public VoloRequest(String numeroVolo, String codiceAeroportoPartenza, String codiceAeroportoDestinazione, String stato, Integer idAereo, LocalDateTime orarioPartenza, LocalDateTime orarioArrivo, BigDecimal prezzoBase, String valuta) {
         this.numeroVolo = numeroVolo;
         this.codiceAeroportoPartenza = codiceAeroportoPartenza;
         this.codiceAeroportoDestinazione = codiceAeroportoDestinazione;
@@ -33,6 +44,8 @@ public class VoloRequest {
         this.idAereo = idAereo;
         this.orarioPartenza = orarioPartenza;
         this.orarioArrivo = orarioArrivo;
+        this.prezzoBase = prezzoBase;
+        this.valuta = valuta;
     }
 
     public VoloRequest() {
@@ -92,5 +105,21 @@ public class VoloRequest {
 
     public void setOrarioArrivo(LocalDateTime orarioArrivo) {
         this.orarioArrivo = orarioArrivo;
+    }
+
+    public BigDecimal getPrezzoBase() {
+        return prezzoBase;
+    }
+
+    public void setPrezzoBase(BigDecimal prezzoBase) {
+        this.prezzoBase = prezzoBase;
+    }
+
+    public String getValuta() {
+        return valuta;
+    }
+
+    public void setValuta(String valuta) {
+        this.valuta = valuta;
     }
 }

@@ -2,6 +2,7 @@ package it.zthecris.aircompany.entity;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -31,6 +32,11 @@ public class Volo {
     private LocalDateTime orarioPartenza;
     @Column(name = "orario_arrivo", nullable = false)
     private LocalDateTime orarioArrivo;
+    @Column(name = "prezzo_base", nullable = false)
+    private BigDecimal prezzoBase;
+    @Column(name = "valuta", nullable = false)
+    private String valuta;
+
     @OneToMany(mappedBy = "volo")
     private Set<BigliettoImbarco> bigliettiImbarco = new HashSet<>();
     @OneToMany(mappedBy = "volo")
@@ -38,8 +44,7 @@ public class Volo {
     @OneToMany(mappedBy = "volo")
     private Set<Prenotazione> prenotazioni = new HashSet<>();
 
-
-    public Volo(Integer id, String numeroVolo, Aeroporto aeroportoPartenza, Aeroporto aeroportoDestinazione, StatoVolo stato, Aereo aereo, LocalDateTime orarioPartenza, LocalDateTime orarioArrivo, Set<BigliettoImbarco> bigliettiImbarco, Set<Posto> posti, Set<Prenotazione> prenotazioni) {
+    public Volo(Integer id, String numeroVolo, Aeroporto aeroportoPartenza, Aeroporto aeroportoDestinazione, StatoVolo stato, Aereo aereo, LocalDateTime orarioPartenza, LocalDateTime orarioArrivo, BigDecimal prezzoBase, String valuta, Set<BigliettoImbarco> bigliettiImbarco, Set<Posto> posti, Set<Prenotazione> prenotazioni) {
         this.id = id;
         this.numeroVolo = numeroVolo;
         this.aeroportoPartenza = aeroportoPartenza;
@@ -48,6 +53,8 @@ public class Volo {
         this.aereo = aereo;
         this.orarioPartenza = orarioPartenza;
         this.orarioArrivo = orarioArrivo;
+        this.prezzoBase = prezzoBase;
+        this.valuta = valuta;
         this.bigliettiImbarco = bigliettiImbarco;
         this.posti = posti;
         this.prenotazioni = prenotazioni;
@@ -118,6 +125,22 @@ public class Volo {
 
     public void setOrarioArrivo(LocalDateTime orarioArrivo) {
         this.orarioArrivo = orarioArrivo;
+    }
+
+    public BigDecimal getPrezzoBase() {
+        return prezzoBase;
+    }
+
+    public void setPrezzoBase(BigDecimal prezzoBase) {
+        this.prezzoBase = prezzoBase;
+    }
+
+    public String getValuta() {
+        return valuta;
+    }
+
+    public void setValuta(String valuta) {
+        this.valuta = valuta;
     }
 
     public Set<BigliettoImbarco> getBigliettiImbarco() {
