@@ -13,7 +13,7 @@ public class StatoPagamento {
     private Integer id;
     @Column(name = "nome", nullable = false, unique = true)
     private String nome;
-    @OneToMany(mappedBy = "statoPagamento")
+    @OneToMany(mappedBy = "statoPagamento", cascade = CascadeType.PERSIST)
     private Set<Pagamento> pagamenti = new HashSet<>();
 
     public StatoPagamento() {
@@ -23,6 +23,10 @@ public class StatoPagamento {
         this.id = id;
         this.nome = nome;
         this.pagamenti = pagamenti;
+    }
+
+    public StatoPagamento(String nome) {
+        this.nome = nome;
     }
 
     public Integer getId() {

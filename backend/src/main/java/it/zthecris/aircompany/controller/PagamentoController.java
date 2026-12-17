@@ -37,6 +37,10 @@ public class PagamentoController {
     public ResponseEntity<List<PagamentoResponse>> getPagamentiByPrenotazione(@PathVariable @NotNull @Positive Integer idPrenotazione) {
         return ResponseEntity.ok(pagamentoService.getPagamentiByPrenotazione(idPrenotazione));
     }
+    @GetMapping
+    public ResponseEntity<List<PagamentoResponse>> getAll(){
+        return ResponseEntity.ok(pagamentoService.getAll());
+    }
 
      /*
       ==================================================================
@@ -64,7 +68,10 @@ public class PagamentoController {
       ==================================================================
      */
 
-
+    @PutMapping("/{id}/{esito}")
+    public ResponseEntity<PagamentoResponse> esitoPagamento(@PathVariable Integer id, @PathVariable String esito){
+        return ResponseEntity.ok(pagamentoService.esitoPagamento(id,esito));
+    }
 
 
      /*

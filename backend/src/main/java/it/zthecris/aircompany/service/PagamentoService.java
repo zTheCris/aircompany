@@ -5,19 +5,25 @@ import it.zthecris.aircompany.dto.response.PagamentoResponse;
 import it.zthecris.aircompany.entity.Pagamento;
 import it.zthecris.aircompany.entity.Prenotazione;
 import it.zthecris.aircompany.entity.StatoPagamento;
+import it.zthecris.aircompany.entity.StatoPrenotazione;
 import it.zthecris.aircompany.exception.PagamentoNotFoundException;
 import it.zthecris.aircompany.exception.PrenotazioneNotFoundException;
 import it.zthecris.aircompany.exception.StatoPagamentoNotFoundException;
+import it.zthecris.aircompany.exception.StatoPrenotazioneNotFoundException;
 import it.zthecris.aircompany.repository.PagamentoRepository;
 import it.zthecris.aircompany.repository.PrenotazioneRepository;
 import it.zthecris.aircompany.repository.StatoPagamentoRepository;
+import it.zthecris.aircompany.repository.StatoPrenotazioneRepository;
 import it.zthecris.aircompany.utility.PagamentoMapper;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 public class PagamentoService {
@@ -25,14 +31,18 @@ public class PagamentoService {
     private final PagamentoRepository pagamentoRepository;
     private final PagamentoMapper pagamentoMapper;
     private final StatoPagamentoRepository statoPagamentoRepository;
+    private final StatoPrenotazioneRepository statoPrenotazioneRepository;
 
-    public PagamentoService(PrenotazioneRepository prenotazioneRepository, PagamentoRepository pagamentoRepository, PagamentoMapper pagamentoMapper,StatoPagamentoRepository statoPagamentoRepository) {
+    public PagamentoService(PrenotazioneRepository prenotazioneRepository, PagamentoRepository pagamentoRepository, PagamentoMapper pagamentoMapper, StatoPagamentoRepository statoPagamentoRepository, StatoPrenotazioneRepository statoPrenotazioneRepository) {
         this.prenotazioneRepository = prenotazioneRepository;
         this.pagamentoRepository = pagamentoRepository;
         this.pagamentoMapper = pagamentoMapper;
         this.statoPagamentoRepository = statoPagamentoRepository;
+        this.statoPrenotazioneRepository = statoPrenotazioneRepository;
     }
-
+    public List<PagamentoResponse> getAll() {
+        return pagamentoRepository.findAll().stream().map(pagamentoMapper::toPagamentoResponse).toList();
+    }
     /**
      * Metodo per ottenere i pagamenti associati ad una prenotazione.
      * Una prenotazione può avere più pagamenti associati, ad esempio in caso di tentativi di pagamento falliti.
@@ -54,7 +64,7 @@ public class PagamentoService {
 
     /**
      * Metodo per aggiungere un pagamento ad una prenotazione.
-     * Il metodo simula l'aggiunta di un pagamento, attraverso un provider esterno, che restituisce un codice di transazione.
+     *
      *
      * @param idPrenotazione   l'id della prenotazione effettuata.
      */
@@ -101,7 +111,46 @@ public class PagamentoService {
         prenotazione.getPagamenti().add(pagamento);
         // Dal lato del pagamento però, la FK la devo impostare io!.
         pagamento.setPrenotazione(prenotazione);
+        // Per il codiceTransazione e dataPagamento, sarà il metodo esitoPagamento (chiamato dal provider) a compilarne i campi.
         return pagamentoMapper.toPagamentoResponse(pagamentoRepository.save(pagamento));
     }
+
+    // Esito del pagamento. In un caso reale, il provider esterno mi risponderebbe con un esito positivo o negativo. In questo caso, simulo l'esito del pagamento.
+
+    /**
+     * Il metodo viene chiamato da un eventuale provider che autenticherà l'avvenuto pagamento. Il provider deve sapere a quale pagamento fa riferimento,
+     * quindi il metodo cambia semplicemente lo stato della prenotazione in {@code PAGATA}, se l'esito del pagamento è {@code COMPLETATO}.
+     * @param idPagamento l'id del pagamento su cui agire
+     * @param esito l'esito della transazione
+     * @return
+     */
+    @Transactional
+    public PagamentoResponse esitoPagamento(Integer idPagamento, String esito) {
+        // Ricavo il pagamento in base all'id
+        Pagamento pagamento = pagamentoRepository.findById(idPagamento)
+                .orElseThrow(() -> new PagamentoNotFoundException("Il pagamento con ID: " + idPagamento + " non è stato trovato."));
+        // Ora controllo se il pagamento è in attesa, altrimenti non permetto la modifica
+        if (!pagamento.getStatoPagamento().getNome().equalsIgnoreCase("IN_ATTESA"))
+            throw new AccessDeniedException("Il pagamento non può essere modificato poichè è in uno stato non modificabile.");
+        // Posso modificarne lo stato. Se lo stato non lo riconosco, lascio il pagamento in attesa.
+        StatoPagamento statoPagamento = statoPagamentoRepository.findByNome(esito.toUpperCase())
+                .orElseThrow(() -> new StatoPagamentoNotFoundException("Esito pagamento non trovato.")
+                );
+        // Devo generare il codice transazione. Utilizzo gli UUID per semplicità.
+        String codiceTransazione = UUID.randomUUID().toString();
+        StatoPrenotazione statoPrenotazione;
+        if (esito.equalsIgnoreCase("COMPLETATO")) {
+            // Se il pagamento è completato, allora setto la data di oggi al pagamento.
+            statoPrenotazione = statoPrenotazioneRepository.findByNome("PAGATA")
+                    .orElseThrow(() -> new StatoPrenotazioneNotFoundException("Errore: non ho trovato lo stato PAGATA"));
+            pagamento.setDataPagamento(LocalDateTime.now());
+            pagamento.getPrenotazione().setStatoPrenotazione(statoPrenotazione);
+        }
+        pagamento.setCodiceTransazione(codiceTransazione);
+        pagamento.setStatoPagamento(statoPagamento);
+        return pagamentoMapper.toPagamentoResponse(pagamentoRepository.save(pagamento));
+    }
+
+
 }
 
