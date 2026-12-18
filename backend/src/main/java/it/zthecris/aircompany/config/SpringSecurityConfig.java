@@ -74,6 +74,11 @@ public class SpringSecurityConfig {
                         "/prenotazioni/**",
                         "/pagamenti/**"
                 ).hasRole("ADMIN")
+                // Poichè hanno un ordine, metto prima l'endpoint specifico.
+                .requestMatchers(HttpMethod.POST,
+                        "/pagamenti/prenotazione/**",
+                        "/prenotazioni"
+                ).hasRole("USER")
 
                 // POST: SOLO ADMIN
                 .requestMatchers(HttpMethod.POST,
@@ -85,6 +90,7 @@ public class SpringSecurityConfig {
                         "/passeggeri/**",
                         "/pagamenti/**"
                 ).hasRole("ADMIN")
+
 
                 // PUT: SOLO ADMIN
                 .requestMatchers(HttpMethod.PUT,
@@ -108,22 +114,23 @@ public class SpringSecurityConfig {
                         "/pagamenti/**"
                 ).hasRole("ADMIN")
 
-                // TUTTI GLI ALTRI ENDPOINT RICHIEDONO AUTENTICAZIONE
+                // PER QUELLI NON SPECIFICATI, NON SONO ACCESSIBILI PER CHI NON E' AUTENTICATO.
                 .anyRequest().authenticated()
         );
+        // Configuro la sessione come stateless, poichè sarà il client a ricordarsi chi è.
         http.sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
 
-                )// Ora che ho definito come viene gestita la Sessione, definisco quale è il filtro prima di rispondere.
+                )// Ora che ho definito come viene gestita la Sessione, definisco il filtro prima di rispondere.
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         // Ora che ho la configurazione bella configurata, ritorno l'oggetto DefaultSecurityFilterChain configurato tramite HttpSecurity.
         return http.build();
     }
 
-    // Adesso per poter usare il JWT, usiamo un AuthenticationManager per la gesitione dell'autenticazione.
+    // Adesso per poter usare il JWT, configuriamo l'AuthenticationManager per la gesitione dell'autenticazione.
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) {
         return configuration.getAuthenticationManager();
     }
 
@@ -178,8 +185,8 @@ public class SpringSecurityConfig {
     }
 
     /*
-    Grazie a Spring, possiamo fare le injection dei service passandoli come parametri della funzione. Funziona come la Constructor Injection,
-    solo che a differenza della injection nel costruttore, facciamo la new con le 2 dipendenze.
+    Grazie a Spring, possiamo fare le injection dei Bean (service in questo caso) passandoli come parametri della funzione.
+    Funziona come la Constructor Injection, e a differenza della injection nel costruttore, facciamo la new con le 2 dipendenze.
      */
     @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter(JwtService jwtService, CustomUserDetailsService customUserDetailsService) {

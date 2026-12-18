@@ -123,8 +123,6 @@ public class PrenotazioneService {
         return prenotazioneMapper.toPrenotazioneResponse(prenotazioneRepository.save(prenotazione));
     }
 
-
-
     /*
      ==================================================================
                              PUT
@@ -142,9 +140,21 @@ public class PrenotazioneService {
                 .orElseThrow(() -> new ClienteNotFoundException("Cliente non trovato."));
         if (!cliente.getCf().equalsIgnoreCase(prenotazione.getCliente().getCf()))
             throw new AccessDeniedException("Non sei autorizzato a modificare questa prenotazione.");
+
         // Se la prenotazione non è in attesa, allora non è possibile modificarla. (e.s, il biglietto d'imbarco è stato già stampato o la prenotazione è stata annullata)
-        if (!prenotazione.getStatoPrenotazione().getNome().equalsIgnoreCase("IN_ATTESA"))
-            throw new AccessDeniedException("La prenotazione non è più modificabile.");
+        // Per vedere se c'è un pagamento in uno stato non modificabile, uso gli Stream e vedo
+        // se c'è un pagamento con stato in attesa, autorizzato o in verifica, lancio la stessa eccezione.
+        // Lo faccio attraverso la anyMatch.
+        if (!prenotazione.getStatoPrenotazione().getNome().equalsIgnoreCase("IN_ATTESA") ||
+            prenotazione.getPagamenti().stream().anyMatch(pagamento ->
+                pagamento.getStatoPagamento().getNome().equalsIgnoreCase("IN_ATTESA") ||
+                pagamento.getStatoPagamento().getNome().equalsIgnoreCase("AUTORIZZATO") ||
+                pagamento.getStatoPagamento().getNome().equalsIgnoreCase("IN_VERIFICA")
+            )
+        ) {
+            // Se la prenotazione è in attesa o c'è un pagamento in sospeso, non è modificabile.
+            throw new AccessDeniedException("La prenotazione non è modificabile.");
+        }
         // Controllo se la richiesta ha un id volo diverso
         if(!prenotazione.getVolo().getId().equals(prenotazioneRequest.getIdVolo())){
             throw new IllegalArgumentException("Non è possibile modificare l'ID del Volo della prenotazione. Contattare assistenza.");

@@ -16,6 +16,8 @@ import it.zthecris.aircompany.repository.StatoPagamentoRepository;
 import it.zthecris.aircompany.repository.StatoPrenotazioneRepository;
 import it.zthecris.aircompany.utility.PagamentoMapper;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,6 +75,11 @@ public class PagamentoService {
         // Prima di tutto, mi ricavo la prenotazione che è stata effettuata.
         Prenotazione prenotazione = prenotazioneRepository.findById(idPrenotazione)
                 .orElseThrow(() -> new PrenotazioneNotFoundException("Prenotazione non trovata."));
+        // Devo controllare se è l'utente autenticato a fare il pagamento.
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String cf = authentication!=null ? authentication.getName() :  "";
+        if(!prenotazione.getCliente().getCf().equalsIgnoreCase(cf))
+            throw new AccessDeniedException("Non sei il proprietario di questa prenotazione.");
 
         // Controllo se la prenotazione è modificabile (in attesa)
         if (!prenotazione.getStatoPrenotazione().getNome().equalsIgnoreCase("IN_ATTESA"))
@@ -104,10 +111,11 @@ public class PagamentoService {
         // Prendo dal DB lo stato IN ATTESA, per la creazione del record.
         StatoPagamento statoPagamento = statoPagamentoRepository.findByNome("IN_ATTESA")
                         .orElseThrow(() -> new StatoPagamentoNotFoundException("Errore: lo stato del volo di default non è stato trovato. Contattare amministratore."));
-
+        // Tutti i set dei campi.
         pagamento.setStatoPagamento(statoPagamento);
+        // CARTA DI CREDITO, BONIFICO, ecc.
         pagamento.setMetodo(pagamentoRequest.getMetodo());
-        // Hibernate collegherà la prenotazione al pagamento.
+        // Hibernate collegherà questo pagamento creato all aprenotazione.
         prenotazione.getPagamenti().add(pagamento);
         // Dal lato del pagamento però, la FK la devo impostare io!.
         pagamento.setPrenotazione(prenotazione);
@@ -119,7 +127,7 @@ public class PagamentoService {
 
     /**
      * Il metodo viene chiamato da un eventuale provider che autenticherà l'avvenuto pagamento. Il provider deve sapere a quale pagamento fa riferimento,
-     * quindi il metodo cambia semplicemente lo stato della prenotazione in {@code PAGATA}, se l'esito del pagamento è {@code COMPLETATO}.
+     * quindi il metodo cambia lo stato della prenotazione in {@code PAGATA}, se l'esito del pagamento è {@code COMPLETATO}, e aggiunge un codice per la transazione e la sua data.
      * @param idPagamento l'id del pagamento su cui agire
      * @param esito l'esito della transazione
      * @return
@@ -129,16 +137,20 @@ public class PagamentoService {
         // Ricavo il pagamento in base all'id
         Pagamento pagamento = pagamentoRepository.findById(idPagamento)
                 .orElseThrow(() -> new PagamentoNotFoundException("Il pagamento con ID: " + idPagamento + " non è stato trovato."));
+
         // Ora controllo se il pagamento è in attesa, altrimenti non permetto la modifica
         if (!pagamento.getStatoPagamento().getNome().equalsIgnoreCase("IN_ATTESA"))
             throw new AccessDeniedException("Il pagamento non può essere modificato poichè è in uno stato non modificabile.");
+
         // Posso modificarne lo stato. Se lo stato non lo riconosco, lascio il pagamento in attesa.
         StatoPagamento statoPagamento = statoPagamentoRepository.findByNome(esito.toUpperCase())
                 .orElseThrow(() -> new StatoPagamentoNotFoundException("Esito pagamento non trovato.")
                 );
+
         // Devo generare il codice transazione. Utilizzo gli UUID per semplicità.
         String codiceTransazione = UUID.randomUUID().toString();
         StatoPrenotazione statoPrenotazione;
+        // Se l'esito è positivo, posso settare lo stato della prenotazione a PAGATA.
         if (esito.equalsIgnoreCase("COMPLETATO")) {
             // Se il pagamento è completato, allora setto la data di oggi al pagamento.
             statoPrenotazione = statoPrenotazioneRepository.findByNome("PAGATA")
@@ -146,6 +158,7 @@ public class PagamentoService {
             pagamento.setDataPagamento(LocalDateTime.now());
             pagamento.getPrenotazione().setStatoPrenotazione(statoPrenotazione);
         }
+        // I set che valgono per qualsiasi caso.
         pagamento.setCodiceTransazione(codiceTransazione);
         pagamento.setStatoPagamento(statoPagamento);
         return pagamentoMapper.toPagamentoResponse(pagamentoRepository.save(pagamento));
