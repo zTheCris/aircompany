@@ -4,6 +4,7 @@ import it.zthecris.aircompany.dto.request.PagamentoRequest;
 import it.zthecris.aircompany.dto.response.PagamentoResponse;
 import it.zthecris.aircompany.service.PagamentoService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import org.springframework.http.ResponseEntity;
@@ -41,6 +42,10 @@ public class PagamentoController {
     public ResponseEntity<List<PagamentoResponse>> getAll(){
         return ResponseEntity.ok(pagamentoService.getAll());
     }
+    @GetMapping("/{id}")
+    public ResponseEntity<PagamentoResponse> getById(@PathVariable @NotNull @Positive Integer id){
+        return ResponseEntity.ok(pagamentoService.getById(id));
+    }
 
      /*
       ==================================================================
@@ -69,7 +74,7 @@ public class PagamentoController {
      */
 
     @PutMapping("/{id}/{esito}")
-    public ResponseEntity<PagamentoResponse> esitoPagamento(@PathVariable Integer id, @PathVariable String esito){
+    public ResponseEntity<PagamentoResponse> esitoPagamento(@PathVariable @NotNull @Positive Integer id, @PathVariable @NotBlank(message = "L'esito del pagamento non è stato inserito.") String esito){
         return ResponseEntity.ok(pagamentoService.esitoPagamento(id,esito));
     }
 
@@ -79,5 +84,8 @@ public class PagamentoController {
                             DELETE
       ==================================================================
      */
-
+    @DeleteMapping("/{idPagamento}")
+    public ResponseEntity<PagamentoResponse> annullaPagamento(@PathVariable @NotNull @Positive Integer idPagamento){
+        return ResponseEntity.ok(pagamentoService.annullaPagamento(idPagamento));
+    }
 }

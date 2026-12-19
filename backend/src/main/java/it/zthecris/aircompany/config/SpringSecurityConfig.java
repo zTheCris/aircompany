@@ -6,6 +6,7 @@ import it.zthecris.aircompany.security.JwtService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -22,6 +23,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 @Configuration
+// Abilito lo scheduling per poter eseguire task schedulati, nello specifico è il task che invalida le prenotazioni in attesa da troppo tempo.
+@EnableScheduling
 public class SpringSecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
@@ -79,6 +82,10 @@ public class SpringSecurityConfig {
                         "/pagamenti/prenotazione/**",
                         "/prenotazioni"
                 ).hasRole("USER")
+
+                .requestMatchers(HttpMethod.DELETE,
+                        "/pagamenti/")
+                .hasRole("USER")
 
                 // POST: SOLO ADMIN
                 .requestMatchers(HttpMethod.POST,

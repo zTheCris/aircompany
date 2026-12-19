@@ -15,6 +15,8 @@ import it.zthecris.aircompany.repository.PrenotazioneRepository;
 import it.zthecris.aircompany.repository.StatoPagamentoRepository;
 import it.zthecris.aircompany.repository.StatoPrenotazioneRepository;
 import it.zthecris.aircompany.utility.PagamentoMapper;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,7 +25,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
@@ -63,7 +64,7 @@ public class PagamentoService {
             throw new PagamentoNotFoundException("Non ci sono pagamenti associati a questa prenotazione. Contattare assistenza.");
         return pagamenti.stream().map(pagamentoMapper::toPagamentoResponse).toList();
     }
-
+    
     /**
      * Metodo per aggiungere un pagamento ad una prenotazione.
      *
@@ -138,8 +139,9 @@ public class PagamentoService {
         Pagamento pagamento = pagamentoRepository.findById(idPagamento)
                 .orElseThrow(() -> new PagamentoNotFoundException("Il pagamento con ID: " + idPagamento + " non è stato trovato."));
 
-        // Ora controllo se il pagamento è in attesa, altrimenti non permetto la modifica
-        if (!pagamento.getStatoPagamento().getNome().equalsIgnoreCase("IN_ATTESA"))
+        // Ora controllo se il pagamento è in attesa o è scaduto, altrimenti non permetto la modifica
+        if (!pagamento.getStatoPagamento().getNome().equalsIgnoreCase("IN_ATTESA") ||
+                pagamento.getStatoPagamento().getNome().equalsIgnoreCase("SCADUTO"))
             throw new AccessDeniedException("Il pagamento non può essere modificato poichè è in uno stato non modificabile.");
 
         // Posso modificarne lo stato. Se lo stato non lo riconosco, lascio il pagamento in attesa.
@@ -163,7 +165,30 @@ public class PagamentoService {
         pagamento.setStatoPagamento(statoPagamento);
         return pagamentoMapper.toPagamentoResponse(pagamentoRepository.save(pagamento));
     }
+    @Transactional
+    public PagamentoResponse annullaPagamento(Integer idPagamento){
+        // Cerco se l'id esiste.
+        Pagamento pagamento = pagamentoRepository.findById(idPagamento)
+                .orElseThrow(()-> new PagamentoNotFoundException("Pagamento non trovato."));
+        // Controllo se l'utente che ha pagato, collegato all'utente della prenotazione, è lo stesso
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String cf = authentication!=null ? authentication.getName() :  "";
+        if(!pagamento.getPrenotazione().getCliente().getCf().equalsIgnoreCase(cf))
+            throw new AccessDeniedException("Non sei il proprietario di questa prenotazione.");
+        // Controllo se il pagamento è in uno stato annullabile.
+        if(!pagamento.getStatoPagamento().getNome().equalsIgnoreCase("IN_ATTESA") ||
+                pagamento.getStatoPagamento().getNome().equalsIgnoreCase("SCADUTO"))
+            throw new AccessDeniedException("Non è possibile annullare questo pagamento.");
+
+        StatoPagamento statoPagamento = statoPagamentoRepository.findByNome("ANNULLATO")
+                .orElseThrow(() -> new StatoPagamentoNotFoundException("Errore interno: stato pagamento non trovato."));
+        pagamento.setStatoPagamento(statoPagamento);
+        return pagamentoMapper.toPagamentoResponse(pagamentoRepository.save(pagamento));
+    }
 
 
+    public PagamentoResponse getById(Integer id) {
+        return pagamentoMapper.toPagamentoResponse(pagamentoRepository.findById(id).orElseThrow(()-> new PrenotazioneNotFoundException("Prenotazione con id" + id + " non trovata.")));
+    }
 }
 

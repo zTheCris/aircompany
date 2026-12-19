@@ -10,4 +10,7 @@ public interface PrenotazioneRepository extends JpaRepository<Prenotazione,Integ
     List<Prenotazione> findAllByPasseggeri_Cf(String passeggeriCf);
 
     List<Prenotazione> findAllByCliente(Cliente cliente);
+
+    List<Prenotazione> findByStatoPrenotazione_Nome(String statoPrenotazioneNome);
+
 }

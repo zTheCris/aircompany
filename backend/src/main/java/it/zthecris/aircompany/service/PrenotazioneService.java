@@ -4,12 +4,11 @@ import it.zthecris.aircompany.dto.request.PasseggeroRequest;
 import it.zthecris.aircompany.dto.request.PrenotazioneRequest;
 import it.zthecris.aircompany.dto.response.PrenotazioneResponse;
 import it.zthecris.aircompany.entity.*;
-import it.zthecris.aircompany.exception.ClienteNotFoundException;
-import it.zthecris.aircompany.exception.PrenotazioneNotFoundException;
-import it.zthecris.aircompany.exception.VoloNotFoundException;
+import it.zthecris.aircompany.exception.*;
 import it.zthecris.aircompany.repository.*;
 import it.zthecris.aircompany.utility.PasseggeroMapper;
 import it.zthecris.aircompany.utility.PrenotazioneMapper;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
@@ -33,8 +33,10 @@ public class PrenotazioneService {
     private final PasseggeroMapper passeggeroMapper;
     private final PrenotazioneMapper prenotazioneMapper;
     private final PasseggeroRepository passeggeroRepository;
+    private final StatoPagamentoRepository statoPagamentoRepository;
+    private final PagamentoRepository pagamentoRepository;
 
-    public PrenotazioneService(StatoPrenotazioneRepository statoPrenotazioneRepository, VoloRepository voloRepository, PrenotazioneRepository prenotazioneRepository, ClienteRepository clienteRepository, PasseggeroMapper passeggeroMapper, PrenotazioneMapper prenotazioneMapper, PasseggeroRepository passeggeroRepository) {
+    public PrenotazioneService(StatoPrenotazioneRepository statoPrenotazioneRepository, VoloRepository voloRepository, PrenotazioneRepository prenotazioneRepository, ClienteRepository clienteRepository, PasseggeroMapper passeggeroMapper, PrenotazioneMapper prenotazioneMapper, PasseggeroRepository passeggeroRepository, StatoPagamentoRepository statoPagamentoRepository, PagamentoRepository pagamentoRepository) {
         this.statoPrenotazioneRepository = statoPrenotazioneRepository;
         this.voloRepository = voloRepository;
         this.prenotazioneRepository = prenotazioneRepository;
@@ -42,6 +44,8 @@ public class PrenotazioneService {
         this.passeggeroMapper = passeggeroMapper;
         this.prenotazioneMapper = prenotazioneMapper;
         this.passeggeroRepository = passeggeroRepository;
+        this.statoPagamentoRepository = statoPagamentoRepository;
+        this.pagamentoRepository = pagamentoRepository;
     }
 
     /*
@@ -230,5 +234,41 @@ public class PrenotazioneService {
         prezzoRet = prezzoRet.multiply(BigDecimal.valueOf(prenotazione.getPasseggeri().size()));
         //
         return prezzoRet;
+    }
+    /**
+     * Metodo per invalidare prenotazioni la quale lo stato è in attesa da X minuti.
+     * Il tempo della scadenza è determinato da una costante,  aggiorna suddetta prenotazione da "IN_ATTESA" a "SCADUTA",
+     * e tutti i pagamenti associati a quella prenotazione da "IN_ATTESA" a "SCADUTO".
+     * Questo metodo viene chiamato da un task schedulato ogni minuto.
+     *
+     */
+    @Transactional
+    @Scheduled(fixedDelay = 60000) // Ogni minuto
+    public void controllaPrenotazione(){
+        // Costante per la durata in minuti.
+        final int MINUTI_SCADENZA = 15;
+        // Recupero le prenotazioni in attesa.
+        List<Prenotazione> prenotazioni = prenotazioneRepository.findByStatoPrenotazione_Nome("IN_ATTESA");
+        // La calcolo solo la prima volta.
+        LocalDateTime dataScadenza = LocalDateTime.now().minusMinutes(MINUTI_SCADENZA);
+        // Lo stesso per gli oggetti nel repository, li chiamo una volta sola poichè sono costanti.
+        StatoPrenotazione statoPrenotazione = statoPrenotazioneRepository.findByNome("SCADUTA")
+                .orElseThrow(() -> new StatoPrenotazioneNotFoundException("Errore interno: stato non trovato."));
+        StatoPagamento statoPagamento = statoPagamentoRepository.findByNome("SCADUTO")
+                .orElseThrow(() -> new StatoPagamentoNotFoundException("Errore interno: stato non trovato."));
+
+        for (Prenotazione p: prenotazioni){
+            // Se la data della prenotazione è oltre la data di adesso meno 15 minuti, vuol dire che sono passati.
+            if(p.getDataPrenotazione().isBefore(dataScadenza) && p.getPagamenti().stream().noneMatch(pagamento ->
+                    pagamento.getStatoPagamento().getNome().equalsIgnoreCase("COMPLETATO") ||
+                    pagamento.getStatoPagamento().getNome().equalsIgnoreCase("AUTORIZZATO") ||
+                    pagamento.getStatoPagamento().getNome().equalsIgnoreCase("IN_VERIFICA")
+            )){
+                // Se non ci sono pagamenti completati,autorizzati, o in verifica e se la prenotazione è stata creata 15 minuti fa, allora la posso annullare.
+                p.setStatoPrenotazione(statoPrenotazione);
+                // Sui pagamenti in attesa, poichè sono passati piu' di 15 minuti, devo farli scadere.
+                p.getPagamenti().stream().filter(pagamento -> pagamento.getStatoPagamento().getNome().equalsIgnoreCase("IN_ATTESA")).forEach(pagamento -> pagamento.setStatoPagamento(statoPagamento));
+            }
+        }
     }
 }
